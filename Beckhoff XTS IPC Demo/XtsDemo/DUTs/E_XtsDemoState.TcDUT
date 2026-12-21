@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="E_XtsDemoState" Id="{1237d750-b07e-433e-9855-0b6df6adf447}">
+    <Declaration><![CDATA[// Steps of PRG_XtsDemo (shown on the HMI as stHmi.nState / sState).
+{attribute 'qualified_only'}
+TYPE E_XtsDemoState :
+(
+	Idle                  	:= 0,	// stopped; Go starts the selected mode or resets a fault
+	PairsEnabling         	:= 10,	// pairs: powering the movers
+	PairsOpen12           	:= 11,	// pairs: start opening pair 1+2 for loading
+	PairsOpening12        	:= 12,	// pairs: pair 1+2 opening
+	PairsOpen34           	:= 13,	// pairs: start opening pair 3+4 for loading
+	PairsOpening34        	:= 14,	// pairs: pair 3+4 opening
+	PairsLoad             	:= 15,	// pairs: waiting for the objects (Go closes)
+	PairsClose            	:= 16,	// pairs: force limit written, start closing
+	PairsClosing          	:= 17,	// pairs: closing on the objects
+	PairsForceLimitOff    	:= 18,	// pairs: releasing the force limit before the run
+	PairsClamped          	:= 19,	// pairs: clamped under the force limit, waiting for Go to run
+	PairsCoupling         	:= 20,	// pairs: coupling the followers (curve cam or 1:1 gearing)
+	PairsPark             	:= 21,	// pairs: next mover to its start point on a straight (Load)
+	PairsParking          	:= 22,	// pairs: a mover moving toward its start point
+	PairsRunning          	:= 30,	// pairs: running the mode
+	PairsHalting          	:= 40,	// pairs: halting
+	PairsForceFollowOff   	:= 42,	// pairs: force follow off
+	PairsDecoupling       	:= 45,	// pairs: releasing the gearing
+	PairsReleaseForceLimit	:= 46,	// pairs: force limit off, then power off
+	RingEnabling          	:= 110,	// ring: powering, then equal spacing
+	RingSpacing           	:= 120,	// ring: spacing the movers
+	RingGearing           	:= 130,	// ring: gearing Movers 2..4 to Mover 1
+	RingRunning           	:= 140,	// ring: running
+	RingJogging           	:= 145,	// ring: Free Jog, following the jog dial
+	RingHalting           	:= 150,	// ring: halting
+	RingReleasing         	:= 155 	// ring: releasing the gearing, then power off
+) INT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

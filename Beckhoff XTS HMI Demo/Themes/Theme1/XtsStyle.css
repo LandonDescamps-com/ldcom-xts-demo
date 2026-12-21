@@ -1,0 +1,42 @@
+/* XTS demo pages: page size, scrolling and branding (see Scripts/XtsBranding.js) */
+.tchmi-class-xts-view { overflow-y: auto !important; overflow-x: auto !important; }
+.tchmi-class-xts-page { min-height: 930px; min-width: 1600px; }
+.tchmi-class-xts-page.tchmi-class-xts-page-wide { min-width: 1900px; }
+.tchmi-class-xts-header { background-color: #1F4E78 !important; }
+.tchmi-class-xts-brand-bk { display: none !important; }
+.tchmi-class-xts-logo img, .tchmi-class-xts-logo .TcHmi_Controls_Beckhoff_TcHmiImage-template img {
+    filter: brightness(0) invert(1);
+}
+html.xts-brand-beckhoff .tchmi-class-xts-header { background-color: #ED1C24 !important; }
+html.xts-brand-beckhoff .tchmi-class-xts-brand-ld { display: none !important; }
+html.xts-brand-beckhoff .tchmi-class-xts-brand-bk { display: block !important; }
+/* TwinCAT runtime state (Scripts/XtsRuntime.js), colours as the XAE tray icon */
+.xts-rt { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px 0 8px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.10); font-family: Inter, 'Segoe UI', Roboto, Arial, sans-serif; color: #fff; }
+.xts-rt-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #6B7280;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25); }
+.xts-rt-icon svg { width: 24px; height: 24px; fill: #fff; }
+.xts-rt-text { display: flex; flex-direction: column; line-height: 1.15; }
+.xts-rt-text b { font-size: 11px; letter-spacing: .08em; color: rgba(255, 255, 255, 0.72); }
+.xts-rt-state { font-size: 17px; font-weight: 700; }
+.xts-rt[data-state="run"] .xts-rt-icon { background: #22A447; }
+.xts-rt[data-state="config"] .xts-rt-icon { background: #2F6FDB; }
+.xts-rt[data-state="stop"] .xts-rt-icon { background: #D32F2F; }
+.xts-rt[data-state="busy"] .xts-rt-icon { background: #F2B705; animation: xts-rt-blink 1s steps(2) infinite; }
+/* no connection to the TwinCAT runtime: the whole bubble turns red and pulses (white ring: visible on the red header) */
+.xts-rt[data-state="offline"] { background: rgba(211, 47, 47, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+    animation: xts-rt-alarm 1.2s ease-in-out infinite; }
+.xts-rt[data-state="offline"] .xts-rt-icon { background: #7F1D1D; }
+@keyframes xts-rt-alarm { 50% { background: rgba(211, 47, 47, 0.55); } }
+@keyframes xts-rt-blink { 50% { opacity: .45; } }
+/* Mismatch halo (Scripts/XtsAlerts.js): pulses three times, then stays red until the setting is fixed */
+@keyframes xts-alert-pulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.95), 0 0 22px 8px rgba(237, 28, 36, 0.55); }
+    50% { box-shadow: 0 0 0 2px rgba(237, 28, 36, 0.25), 0 0 4px 1px rgba(237, 28, 36, 0.10); }
+}
+.xts-alert {
+    box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.95), 0 0 16px 5px rgba(237, 28, 36, 0.45) !important;
+    animation: xts-alert-pulse 0.8s ease-in-out 3;
+    border-radius: 10px;
+    z-index: 5;
+}

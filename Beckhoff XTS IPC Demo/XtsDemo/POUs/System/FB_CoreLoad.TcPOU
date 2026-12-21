@@ -1,0 +1,71 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_CoreLoad" Id="{2bf49d2a-bc4e-4887-b882-35bc2964bd77}" SpecialFunc="None">
+    <Declaration><![CDATA[// CPU load for the HMI, refreshed every tPeriod:
+// - TwinCAT real-time load of every TwinCAT core (TC_CpuUsageEx, Tc2_Utilities). Cores 0..MAX_CORE are read one after
+//   another; a core that answers with an error is not a TwinCAT core (aIsTwinCAT FALSE), so the cores are found
+//   automatically.
+// - Windows CPU load, all Windows cores together (IPC diagnostics, FB_MDP_CPU_Read, Tc2_MDP).
+FUNCTION_BLOCK FB_CoreLoad
+VAR_INPUT
+	tPeriod			: TIME := T#500MS;	// one round of all cores and Windows
+END_VAR
+VAR_OUTPUT
+	aIsTwinCAT		: ARRAY[0..MAX_CORE] OF BOOL;	// the core runs TwinCAT tasks
+	aLoad			: ARRAY[0..MAX_CORE] OF UINT;	// %, TwinCAT load of the core
+	nWindowsLoad	: UINT;							// %, Windows CPU load
+	bWindowsValid	: BOOL;							// nWindowsLoad was read
+END_VAR
+VAR
+	fbCoreUsage		: TC_CpuUsageEx;
+	fbWindowsCpu	: FB_MDP_CPU_Read;
+	tonPeriod		: TON;
+	nCore			: USINT;
+	nStep			: INT;			// 0 wait for the period, 10 read a core, 20 read Windows
+END_VAR
+VAR CONSTANT
+	MAX_CORE		: USINT := 15;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE nStep OF
+0:	// wait for the next round
+	tonPeriod(IN := TRUE, PT := tPeriod);
+	IF tonPeriod.Q THEN
+		tonPeriod(IN := FALSE);
+		nCore := 0;
+		nStep := 10;
+	END_IF
+
+10:	// TwinCAT load of one core
+	fbCoreUsage(sNetId := '', nCpuId := nCore, tTimeout := T#200MS, bExecute := TRUE);
+	IF NOT fbCoreUsage.bBusy THEN
+		aIsTwinCAT[nCore] := NOT fbCoreUsage.bError;
+		IF fbCoreUsage.bError THEN
+			aLoad[nCore] := 0;
+		ELSE
+			aLoad[nCore] := UDINT_TO_UINT(MIN(fbCoreUsage.nUsage, 100));
+		END_IF
+		fbCoreUsage(bExecute := FALSE);
+		IF nCore >= MAX_CORE THEN
+			nStep := 20;
+		ELSE
+			nCore := nCore + 1;
+		END_IF
+	END_IF
+
+20:	// Windows CPU load
+	fbWindowsCpu(bExecute := TRUE, sAmsNetId := '', tTimeout := T#1S);
+	IF NOT fbWindowsCpu.bBusy THEN
+		bWindowsValid := NOT fbWindowsCpu.bError;
+		IF bWindowsValid THEN
+			nWindowsLoad := fbWindowsCpu.stMDP_ModuleContent.iCPUusage;
+		END_IF
+		fbWindowsCpu(bExecute := FALSE);
+		nStep := 0;
+	END_IF
+END_CASE
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

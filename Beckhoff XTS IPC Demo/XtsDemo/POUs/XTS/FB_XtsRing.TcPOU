@@ -1,0 +1,473 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_XtsRing" Id="{39121704-a4ea-4052-ab91-683d6b57eadc}" SpecialFunc="None">
+    <Declaration><![CDATA[// Four XTS movers as one ring: spaced equally around the closed track, Movers 2..4 geared 1:1 to Mover 1,
+// then Mover 1 runs at constant velocity and the whole ring turns with it.
+// Expects the order on the track, going backwards from Mover 1: 1, 2, 3, 4 (XTS mover sort order Descending);
+// bOrderValid shows it. Spacing moves go forward only, never closer than MIN_GAP to the mover ahead.
+//	fbRing : FB_XtsRing;
+//	fbRing.Init(axMover1 := GVL_Motion.aMover[1], axMover2 := GVL_Motion.aMover[2],
+//		axMover3 := GVL_Motion.aMover[3], axMover4 := GVL_Motion.aMover[4]);		// once
+//	fbRing();															// every cycle
+FUNCTION_BLOCK FB_XtsRing
+VAR_OUTPUT
+	bInitialized			: BOOL;
+	bEnabled				: BOOL;		// all four powered
+	bOrderValid				: BOOL;		// the movers stand in the order 1, 2, 3, 4 (backwards from Mover 1)
+	bSpacing				: BOOL;		// moving to equal spacing
+	bSpaced					: BOOL;		// all four at equal spacing
+	bCoupled				: BOOL;		// Movers 2..4 geared to Mover 1
+	bRunning				: BOOL;		// Mover 1 runs at constant velocity (or is accelerating to it)
+	bHalting				: BOOL;
+	bJogging				: BOOL;		// Mover 1 moves to a jog target (the ring follows)
+	bError					: BOOL;
+	nErrorId				: UDINT;
+	aPosition				: ARRAY[1..4] OF LREAL;	// mm on the track (0 .. TRACK_LENGTH)
+	lrMover1Position		: LREAL;	// mm, Mover 1's continuous position (whole laps included)
+END_VAR
+VAR
+	aAxis					: ARRAY[1..4] OF POINTER TO AXIS_REF;
+	aPower					: ARRAY[1..4] OF MC_Power;
+	aReset					: ARRAY[1..4] OF MC_Reset;
+	aMove					: ARRAY[1..4] OF MC_MoveRelative;
+	aHalt					: ARRAY[1..4] OF MC_Halt;
+	aGearIn					: ARRAY[2..4] OF MC_GearIn;
+	aGearOut				: ARRAY[2..4] OF MC_GearOut;
+	aVelocity				: ARRAY[0..1] OF MC_MoveVelocity;	// used in turns: a new speed goes to the other block
+	aJog					: ARRAY[0..1] OF MC_MoveAbsolute;	// used in turns: a new jog target goes to the other block
+	aTarget					: ARRAY[1..4] OF LREAL;	// spacing target, in ActPos units (continuous)
+	aMoveRequest			: ARRAY[1..4] OF BOOL;
+	aMoveDistance			: ARRAY[1..4] OF LREAL;
+	aHaltRequest			: ARRAY[1..4] OF BOOL;
+	aBehind					: ARRAY[1..4] OF LREAL;	// distance behind Mover 1 along the track
+	bEnableRequest			: BOOL;
+	bResetRequest			: BOOL;
+	bGearInRequest			: BOOL;
+	bGearOutRequest			: BOOL;
+	bRunRequest				: BOOL;
+	aVelocityExecute		: ARRAY[0..1] OF BOOL;
+	aVelocityValue			: ARRAY[0..1] OF LREAL;
+	nVelocityActive			: INT;		// block that runs the ring now
+	bVelocityChange			: BOOL;		// a new speed is waiting
+	bJogRequest				: BOOL;
+	aJogExecute				: ARRAY[0..1] OF BOOL;
+	aJogTarget				: ARRAY[0..1] OF LREAL;
+	nJogActive				: INT;		// block that moves Mover 1 now
+	bJogChange				: BOOL;		// a new jog target is waiting
+	lrJogTarget				: LREAL;
+	nBlock					: INT;
+	lrJogVelocity			: LREAL;
+	lrJogAcceleration		: LREAL;
+	bAllDone				: BOOL;
+	bAnyMoving				: BOOL;
+	lrRunVelocity			: LREAL;
+	lrRunAcceleration		: LREAL;
+	lrRemaining				: LREAL;
+	lrAllowed				: LREAL;
+	nAxis					: INT;
+	nAhead					: INT;
+END_VAR
+VAR CONSTANT
+	TRACK_LENGTH			: LREAL := 1500.0;	// mm, closed track (encoder modulo of the mover axes)
+	SPACING					: LREAL := 375.0;	// mm, TRACK_LENGTH / 4
+	MIN_GAP					: LREAL := 150.0;	// mm, never closer to the mover ahead while spacing
+	SPACING_VELOCITY		: LREAL := 300.0;	// mm/s
+	MIN_RUN_VELOCITY		: LREAL := 5.0;		// mm/s, below this SetVelocity pauses the ring
+	SPACING_ACCELERATION	: LREAL := 2000.0;	// mm/s²
+	HALT_DECELERATION		: LREAL := 2000.0;	// mm/s²
+	POSITION_TOLERANCE		: LREAL := 0.5;		// mm
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bInitialized THEN
+	RETURN;
+END_IF
+
+// ---- positions and order
+FOR nAxis := 1 TO 4 DO
+	aAxis[nAxis]^.ReadStatus();
+	aPosition[nAxis] := ModuloPosition(aAxis[nAxis]^.NcToPlc.ActPos);
+END_FOR
+aBehind[1] := 0.0;
+FOR nAxis := 2 TO 4 DO
+	aBehind[nAxis] := ModuloPosition(aPosition[1] - aPosition[nAxis]);
+END_FOR
+bOrderValid := aBehind[2] < aBehind[3] AND aBehind[3] < aBehind[4];
+
+// ---- power and reset
+bEnabled := TRUE;
+bAllDone := TRUE;
+FOR nAxis := 1 TO 4 DO
+	aPower[nAxis](Axis := aAxis[nAxis]^, Enable := bEnableRequest,
+		Enable_Positive := bEnableRequest, Enable_Negative := bEnableRequest, Override := 100.0);
+	bEnabled := bEnabled AND aPower[nAxis].Status;
+	aReset[nAxis](Axis := aAxis[nAxis]^, Execute := bResetRequest);
+	bAllDone := bAllDone AND (aReset[nAxis].Done OR aReset[nAxis].Error);
+END_FOR
+IF bResetRequest AND bAllDone THEN
+	bResetRequest := FALSE;
+END_IF
+
+// ---- spacing: each mover forward to its target in steps, never closer than MIN_GAP to the mover ahead
+IF bSpacing THEN
+	FOR nAxis := 1 TO 4 DO
+		IF nAxis = 1 THEN
+			nAhead := 4;	// the mover ahead of Mover 1 is Mover 4
+		ELSE
+			nAhead := nAxis - 1;
+		END_IF
+		lrRemaining := aTarget[nAxis] - aAxis[nAxis]^.NcToPlc.ActPos;
+		IF NOT aMoveRequest[nAxis] AND NOT aMove[nAxis].Busy AND NOT aMove[nAxis].Done
+			AND lrRemaining > POSITION_TOLERANCE THEN
+			lrAllowed := ModuloPosition(aPosition[nAhead] - aPosition[nAxis]) - MIN_GAP;
+			IF lrAllowed > 1.0 THEN
+				aMoveDistance[nAxis]	:= MIN(lrRemaining, lrAllowed);
+				aMoveRequest[nAxis]		:= TRUE;
+			END_IF
+		END_IF
+	END_FOR
+END_IF
+bAnyMoving := FALSE;
+bAllDone := TRUE;
+FOR nAxis := 1 TO 4 DO
+	aMove[nAxis](Axis := aAxis[nAxis]^, Execute := aMoveRequest[nAxis], Distance := aMoveDistance[nAxis],
+		Velocity := SPACING_VELOCITY, Acceleration := SPACING_ACCELERATION, Deceleration := SPACING_ACCELERATION);
+	IF aMoveRequest[nAxis] AND (aMove[nAxis].Done OR aMove[nAxis].Error OR aMove[nAxis].CommandAborted) THEN
+		aMoveRequest[nAxis] := FALSE;
+	END_IF
+	bAnyMoving := bAnyMoving OR aMoveRequest[nAxis] OR aMove[nAxis].Busy;
+	bAllDone := bAllDone AND (aTarget[nAxis] - aAxis[nAxis]^.NcToPlc.ActPos <= POSITION_TOLERANCE);
+END_FOR
+IF bSpacing AND bAllDone AND NOT bAnyMoving THEN
+	bSpacing	:= FALSE;
+	bSpaced		:= TRUE;
+END_IF
+
+// ---- gear Movers 2..4 to Mover 1, or release them
+bAllDone := TRUE;
+FOR nAxis := 2 TO 4 DO
+	aGearIn[nAxis](Master := aAxis[1]^, Slave := aAxis[nAxis]^, Execute := bGearInRequest,
+		RatioNumerator := 1.0, RatioDenominator := 1);
+	bAllDone := bAllDone AND aGearIn[nAxis].InGear;
+	IF bGearInRequest AND aGearIn[nAxis].Error THEN
+		bGearInRequest := FALSE;
+	END_IF
+END_FOR
+IF bGearInRequest AND bAllDone THEN
+	bGearInRequest	:= FALSE;
+	bCoupled		:= TRUE;
+END_IF
+
+bAllDone := TRUE;
+FOR nAxis := 2 TO 4 DO
+	aGearOut[nAxis](Slave := aAxis[nAxis]^, Execute := bGearOutRequest);
+	bAllDone := bAllDone AND (aGearOut[nAxis].Done OR aGearOut[nAxis].Error);
+END_FOR
+IF bGearOutRequest AND bAllDone THEN
+	bGearOutRequest	:= FALSE;
+	bCoupled		:= FALSE;
+	bSpaced			:= FALSE;
+END_IF
+
+// ---- run: Mover 1 at constant velocity, forward. Two blocks in turns: a new speed goes to the other block, which takes
+// over from the running one (Aborting); a single block does not reliably take a new command while it is busy.
+IF bRunRequest THEN
+	IF bVelocityChange OR NOT (aVelocityExecute[0] OR aVelocityExecute[1]) THEN
+		bVelocityChange := FALSE;
+		aVelocityExecute[nVelocityActive] := FALSE;
+		nVelocityActive := 1 - nVelocityActive;
+		aVelocityValue[nVelocityActive] := lrRunVelocity;
+		aVelocityExecute[nVelocityActive] := TRUE;
+	END_IF
+ELSE
+	aVelocityExecute[0] := FALSE;
+	aVelocityExecute[1] := FALSE;
+	bVelocityChange := FALSE;
+END_IF
+FOR nBlock := 0 TO 1 DO
+	aVelocity[nBlock](Axis := aAxis[1]^, Execute := aVelocityExecute[nBlock], Velocity := aVelocityValue[nBlock],
+		Acceleration := lrRunAcceleration, Deceleration := lrRunAcceleration, Direction := MC_Positive_Direction);
+END_FOR
+IF aVelocityExecute[nVelocityActive] AND (aVelocity[nVelocityActive].Error OR aVelocity[nVelocityActive].CommandAborted) THEN
+	bRunRequest := FALSE;		// stopped by an error, a halt or a jog
+END_IF
+bRunning := bRunRequest;
+
+// ---- jog: Mover 1 to an absolute position, the geared ring follows. Two blocks in turns, as for the speed: a new
+// target goes to the other block and replaces the running move at once (also when it reverses the direction).
+IF bJogRequest THEN
+	IF bJogChange THEN
+		bJogChange := FALSE;
+		aJogExecute[nJogActive] := FALSE;
+		nJogActive := 1 - nJogActive;
+		aJogTarget[nJogActive] := lrJogTarget;
+		aJogExecute[nJogActive] := TRUE;
+	END_IF
+ELSE
+	aJogExecute[0] := FALSE;
+	aJogExecute[1] := FALSE;
+	bJogChange := FALSE;
+END_IF
+FOR nBlock := 0 TO 1 DO
+	aJog[nBlock](Axis := aAxis[1]^, Execute := aJogExecute[nBlock], Position := aJogTarget[nBlock], Velocity := lrJogVelocity,
+		Acceleration := lrJogAcceleration, Deceleration := lrJogAcceleration);
+END_FOR
+IF aJogExecute[nJogActive] AND (aJog[nJogActive].Done OR aJog[nJogActive].Error OR aJog[nJogActive].CommandAborted) THEN
+	aJogExecute[nJogActive] := FALSE;
+	bJogRequest := FALSE;		// target reached (or stopped)
+END_IF
+bJogging := bJogRequest;
+lrMover1Position := aAxis[1]^.NcToPlc.ActPos;
+
+// ---- halt (Mover 1 always; Movers 2..4 only while they are not geared)
+bHalting := FALSE;
+FOR nAxis := 1 TO 4 DO
+	aHalt[nAxis](Axis := aAxis[nAxis]^, Execute := aHaltRequest[nAxis], Deceleration := HALT_DECELERATION);
+	IF aHaltRequest[nAxis] AND (aHalt[nAxis].Done OR aHalt[nAxis].Error) THEN
+		aHaltRequest[nAxis] := FALSE;
+	END_IF
+	bHalting := bHalting OR aHaltRequest[nAxis];
+END_FOR
+
+// ---- errors
+bError := FALSE;
+nErrorId := 0;
+FOR nAxis := 1 TO 4 DO
+	IF aAxis[nAxis]^.Status.Error THEN
+		bError := TRUE;
+		IF nErrorId = 0 THEN
+			nErrorId := aAxis[nAxis]^.Status.ErrorID;
+		END_IF
+	END_IF
+	bError := bError OR aPower[nAxis].Error OR aMove[nAxis].Error OR aHalt[nAxis].Error;
+END_FOR
+FOR nAxis := 2 TO 4 DO
+	bError := bError OR aGearIn[nAxis].Error;
+END_FOR
+bError := bError OR aVelocity[0].Error OR aVelocity[1].Error OR aJog[0].Error OR aJog[1].Error;
+]]></ST>
+    </Implementation>
+    <Method Name="Init" Id="{ca745646-680c-4978-842c-1710881e1217}">
+      <Declaration><![CDATA[// Once, before the first call: the four mover axes.
+METHOD Init
+VAR_IN_OUT
+	axMover1	: AXIS_REF;
+	axMover2	: AXIS_REF;
+	axMover3	: AXIS_REF;
+	axMover4	: AXIS_REF;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[aAxis[1]		:= ADR(axMover1);
+aAxis[2]		:= ADR(axMover2);
+aAxis[3]		:= ADR(axMover3);
+aAxis[4]		:= ADR(axMover4);
+bInitialized	:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Enable" Id="{88f7711a-fd5b-46d0-825e-559d351e8fb1}">
+      <Declaration><![CDATA[// Powers all four movers.
+METHOD Enable
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bEnableRequest := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Disable" Id="{3637afd4-2550-42be-a795-816290bb5f18}">
+      <Declaration><![CDATA[// Removes power from all four (halt first: moving movers stop hard).
+METHOD Disable
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bEnableRequest		:= FALSE;
+bRunRequest			:= FALSE;
+bJogRequest			:= FALSE;
+bGearInRequest		:= FALSE;
+bSpacing			:= FALSE;
+aMoveRequest[1]		:= FALSE;
+aMoveRequest[2]		:= FALSE;
+aMoveRequest[3]		:= FALSE;
+aMoveRequest[4]		:= FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{eb374e30-3ac7-4cb4-ba07-a6e16d66dcf8}">
+      <Declaration><![CDATA[// Resets errors on all four axes.
+METHOD Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bRunRequest		:= FALSE;
+bJogRequest		:= FALSE;
+bGearInRequest	:= FALSE;
+bSpacing		:= FALSE;
+bResetRequest	:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Space" Id="{98866e08-1b81-450e-8b3d-56f4ef0ed109}">
+      <Declaration><![CDATA[// Starts moving the four movers to equal spacing (SPACING apart, Mover 1 in front). Forward moves only:
+// the targets are chosen so that no mover has to move backwards. FALSE when not possible now.
+METHOD Space : BOOL
+VAR
+	nIndex		: INT;
+	lrShift		: LREAL;	// how far Mover 1 moves forward so that nobody has to move backwards
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bEnabled AND bOrderValid AND NOT bCoupled AND NOT bError THEN
+	lrShift := 0.0;
+	FOR nIndex := 2 TO 4 DO
+		lrShift := MAX(lrShift, INT_TO_LREAL(nIndex - 1) * SPACING - aBehind[nIndex]);
+	END_FOR
+	FOR nIndex := 1 TO 4 DO
+		// continuous target: Mover 1's position + shift, each next mover SPACING further behind
+		aTarget[nIndex] := aAxis[1]^.NcToPlc.ActPos + lrShift - INT_TO_LREAL(nIndex - 1) * SPACING;
+	END_FOR
+	// express the targets in each mover's own continuous position (they differ by whole laps)
+	FOR nIndex := 2 TO 4 DO
+		aTarget[nIndex] := aAxis[nIndex]^.NcToPlc.ActPos
+			+ (aTarget[nIndex] - (aAxis[1]^.NcToPlc.ActPos - aBehind[nIndex]));
+	END_FOR
+	bSpaced		:= FALSE;
+	bSpacing	:= TRUE;
+	Space		:= TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Couple" Id="{cd79e035-6d10-4b10-b510-678233d066cc}">
+      <Declaration><![CDATA[// Gears Movers 2..4 1:1 to Mover 1 (after spacing, all standing still).
+METHOD Couple : BOOL
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bEnabled AND bSpaced AND NOT bSpacing AND NOT bError THEN
+	bGearInRequest	:= TRUE;
+	Couple			:= TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Run" Id="{ecfb843b-581e-4805-97ea-dbbcc4098c35}">
+      <Declaration><![CDATA[// Mover 1 to constant velocity (forward); the geared ring follows.
+METHOD Run : BOOL
+VAR_INPUT
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bEnabled AND bCoupled AND NOT bError AND NOT bRunRequest THEN
+	lrRunVelocity		:= lrVelocity;
+	lrRunAcceleration	:= lrAcceleration;
+	bRunRequest			:= TRUE;
+	Run					:= TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetVelocity" Id="{6c1bc376-6363-44d7-843d-3a77ef95bb7d}">
+      <Declaration><![CDATA[// Changes the ring speed while it runs (Speed Followers slider). Below MIN_RUN_VELOCITY the ring pauses (Mover 1
+// halts, the geared movers stop with it); a higher speed starts it again. FALSE when not possible now.
+METHOD SetVelocity : BOOL
+VAR_INPUT
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bEnabled OR NOT bCoupled OR bError OR bJogRequest THEN
+	RETURN;
+END_IF
+lrRunAcceleration := lrAcceleration;
+IF lrVelocity < MIN_RUN_VELOCITY THEN
+	IF bRunRequest THEN
+		bRunRequest		:= FALSE;
+		aHaltRequest[1]	:= TRUE;		// pause
+	END_IF
+	SetVelocity := TRUE;
+ELSIF NOT aHaltRequest[1] THEN
+	lrRunVelocity := lrVelocity;
+	IF bRunRequest THEN
+		bVelocityChange	:= TRUE;		// the other block takes over with the new speed
+	ELSE
+		bRunRequest		:= TRUE;		// resume after a pause
+	END_IF
+	SetVelocity := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="JogTo" Id="{bd73d8c4-c843-4c8f-bcc4-3bcf1bce18f0}">
+      <Declaration><![CDATA[// Free Jog: moves Mover 1 to an absolute (continuous) position; Movers 2..4 follow through the gearing. A new target
+// while moving replaces the old one at once (also reversing). FALSE when not possible now.
+METHOD JogTo : BOOL
+VAR_INPUT
+	lrPosition		: LREAL;	// mm, Mover 1's continuous position (lrMover1Position scale)
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bEnabled AND bCoupled AND NOT bError AND NOT bRunRequest AND NOT aHaltRequest[1] THEN
+	lrJogTarget			:= lrPosition;
+	lrJogVelocity		:= lrVelocity;
+	lrJogAcceleration	:= lrAcceleration;
+	bJogRequest			:= TRUE;
+	bJogChange			:= TRUE;		// the other block takes over with the new target
+	JogTo := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Halt" Id="{396632cf-fbed-4cc6-a56e-391d9fd2a300}">
+      <Declaration><![CDATA[// Stops the ring: Mover 1, and Movers 2..4 if they are not geared (e.g. while spacing).
+METHOD Halt
+VAR
+	nIndex		: INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bRunRequest	:= FALSE;
+bJogRequest	:= FALSE;
+bSpacing	:= FALSE;
+aHaltRequest[1] := TRUE;
+FOR nIndex := 2 TO 4 DO
+	aMoveRequest[nIndex] := FALSE;
+	IF NOT bCoupled THEN
+		aHaltRequest[nIndex] := TRUE;
+	END_IF
+END_FOR
+aMoveRequest[1] := FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Decouple" Id="{3f4d29b3-e042-47e7-8c55-ba278eb41ceb}">
+      <Declaration><![CDATA[// Releases Movers 2..4 from Mover 1 (stand still first).
+METHOD Decouple
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bGearInRequest := FALSE;
+IF bCoupled THEN
+	bGearOutRequest := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ModuloPosition" Id="{257e3758-0ce2-4e8d-a0f1-6d8015dce174}">
+      <Declaration><![CDATA[// A position or distance folded onto the closed track (0 .. TRACK_LENGTH).
+METHOD ModuloPosition : LREAL
+VAR_INPUT
+	lrPosition		: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ModuloPosition := lrPosition - TRACK_LENGTH * DINT_TO_LREAL(TRUNC(lrPosition / TRACK_LENGTH));
+IF ModuloPosition < 0 THEN
+	ModuloPosition := ModuloPosition + TRACK_LENGTH;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

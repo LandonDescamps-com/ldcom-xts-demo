@@ -1,0 +1,33 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="PRG_XtsCurve" Id="{3e9b7d24-6a1c-4f58-8b2d-5c0e1a7f3b20}" SpecialFunc="None">
+    <Declaration><![CDATA[// Curve cams of the gaps (FB_XtsCurveCam: pair 1+2, pair 3+4, and Movers 2-3 of a train), in their own PLC task: PlcTaskCurve, 2 ms like the NC SAF task,
+// on the same core with a higher priority, so the followers' external setpoints are ready when the NC cycle runs.
+// FB_XtsMoverPair (PlcTask) builds, engages and disengages them through aCam; nCycleCount shows that this task runs
+// (without it the pairs fall back to 1:1 gearing).
+PROGRAM PRG_XtsCurve
+VAR
+	aCam				: ARRAY[1..3] OF FB_XtsCurveCam;	// pair 1+2, pair 3+4, Movers 2-3 (train)
+	bInitDone			: BOOL;
+	bInit3Done			: BOOL;
+	nCycleCount			: UDINT;	// counts every cycle of this task
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bInitDone THEN
+	aCam[1].Init(axLeader := GVL_Motion.aMover[1], axFollower := GVL_Motion.aMover[2]);
+	aCam[2].Init(axLeader := GVL_Motion.aMover[3], axFollower := GVL_Motion.aMover[4]);
+	bInitDone := TRUE;
+END_IF
+IF NOT bInit3Done THEN		// also after an online change that added the third cam
+	aCam[3].Init(axLeader := GVL_Motion.aMover[2], axFollower := GVL_Motion.aMover[3]);
+	bInit3Done := TRUE;
+END_IF
+nCycleCount := nCycleCount + 1;
+aCam[1]();
+aCam[2]();
+aCam[3]();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

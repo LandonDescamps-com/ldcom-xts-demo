@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_IO" Id="{3e16ab19-17d9-428d-8b72-2440679a0ee9}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+// Optional Go / Stop push buttons with lamps. Without them the HMI's GO and STOP buttons run the demo.
+VAR_GLOBAL
+	bButtonsFitted	: BOOL := FALSE;	// TRUE when the buttons are wired and linked (Stop is normally closed)
+	bGoButton		AT %I* : BOOL;
+	bStopButton		AT %I* : BOOL;			// normally closed: TRUE = not pressed
+	bGoLamp		AT %Q* : BOOL;
+	bStopLamp	AT %Q* : BOOL;
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

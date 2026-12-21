@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_XtsConfig" Id="{13955803-fb01-4335-a4b4-9cd305559746}">
+    <Declaration><![CDATA[// Tooling and object configuration of the XTS showcase (GVL_Xts.stConfig, persistent, mapped in the HMI).
+TYPE ST_XtsConfig :
+STRUCT
+	nTooling			: INT;				// selected tooling (index into aTooling); changed only while stopped
+	nObject				: INT;				// object between Movers 1 and 2 (index into aObject); changed only while stopped
+	aTooling			: ARRAY[0..2] OF ST_XtsTooling;
+	aObject				: ARRAY[0..7] OF ST_XtsObject;
+	nBranding			: INT;				// HMI header: 0 = LandonDescamps.com, 1 = Beckhoff (red, logo)
+	nObject34			: INT;				// object between Movers 3 and 4 (index into aObject); changed only while stopped
+	nObject23			: INT;				// object between Movers 2 and 3: 0 = off (two pairs); any other makes the four movers one train
+	// speeds of the modes and of the sequence (Configuration page); the tooling and object limits still apply.
+	// A value of 0 (not set yet) is replaced by its default in PRG_XtsDemo.
+	lrRandomMaxVelocity	: LREAL;			// mm/s, fastest random move (Random, Force Followers)
+	lrRingMaxVelocity	: LREAL;			// mm/s, fastest ring speed (Speed Followers: top of the slider)
+	lrJogMaxVelocity	: LREAL;			// mm/s, speed of Free Jog moves
+	lrParkVelocity		: LREAL;			// mm/s, movers driving to their start points at Load
+	lrCloseVelocity		: LREAL;			// mm/s, followers closing on the objects at Clamp
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

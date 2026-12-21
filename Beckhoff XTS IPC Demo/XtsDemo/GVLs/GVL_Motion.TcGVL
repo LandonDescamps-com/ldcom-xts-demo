@@ -1,0 +1,9 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Motion" Id="{0944f904-57ca-4512-a07f-6430f59dd73a}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	aMover		: ARRAY[1..4] OF AXIS_REF;	// XTS Mover Axis 1..4, linked in XAE (Mover Axis n > Settings > Link To PLC)
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

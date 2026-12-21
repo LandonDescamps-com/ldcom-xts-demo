@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_XtsHmi" Id="{2dd20d48-afbd-4af4-9f32-b6cd1306879f}">
+    <Declaration><![CDATA[// Interface between the XTS demo and the HMI page (GVL_Xts.stHmi, mapped in the HMI server).
+TYPE ST_XtsHmi :
+STRUCT
+	// ---- commands from the HMI
+	nModeRequest		: INT := 1;		// E_XtsMode: 1 = Random, 2 = Speed Followers (ring), 3 = Force Followers, 4 = Free Jog; taken over while stopped
+	bGo					: BOOL;			// virtual Go (momentary; the PLC clears it)
+	bStop				: BOOL;			// virtual Stop (momentary; the PLC clears it)
+	// ---- status for the HMI
+	nMode				: INT;			// selected mode
+	nActiveMode			: INT;			// mode that runs (or ran last)
+	sMode				: STRING(40);	// active mode as text
+	sModeSelected		: STRING(40);	// selected mode as text
+	sTooling			: STRING(40);	// active tooling
+	sToolingModel		: STRING(20);	// 3D model key of the tooling
+	sObject				: STRING(40);	// object of pair 1+2
+	sObjectModel		: STRING(20);	// 3D model key of the object of pair 1+2
+	lrSpeedLimit		: LREAL;		// mm/s, the limit that applies to the selected mode (lowest of mode, tooling, objects)
+	bObjectLimitsSpeed	: BOOL;			// Speed Followers / Free Jog: a selected object's max speed is what limits the speed
+	sSpeedLimitObject	: STRING(40);	// name of that object
+	lrClampForce		: LREAL;		// N, of the object of pair 1+2
+	lrObjectSize		: LREAL;		// mm, of the object of pair 1+2 (0 = not clamped)
+	lrClampSpacing		: LREAL;		// mm, pair 1+2 leader to follower when clamped (0 = no clamp step)
+	sObject34			: STRING(40);	// object of pair 3+4
+	sObjectModel34		: STRING(20);	// 3D model key of the object of pair 3+4
+	lrClampForce34		: LREAL;		// N, of the object of pair 3+4
+	lrObjectSize34		: LREAL;		// mm, of the object of pair 3+4 (0 = not clamped)
+	lrClampSpacing34	: LREAL;		// mm, pair 3+4 leader to follower when clamped (0 = no clamp step)
+	sObject23			: STRING(40);	// object between Movers 2 and 3 (train)
+	sObjectModel23		: STRING(20);	// 3D model key of that object ('none' without a train)
+	lrClampForce23		: LREAL;		// N, of that object (0 without a train)
+	lrObjectSize23		: LREAL;		// mm, of that object (0 = not clamped, or no train)
+	lrClampSpacing23	: LREAL;		// mm, Mover 2 to Mover 3 when clamped (0 = no clamp step)
+	bTrain				: BOOL;			// an object between Movers 2 and 3: the four movers run as one train
+	bTrainNeedsSets		: BOOL;			// mismatch: a train needs one XTS parameter set per mover (HMI halo)
+	bModeAllowed		: BOOL;			// the selected mode is allowed with this tooling
+	bToolingBlocksMode	: BOOL;			// mismatch: the tooling does not allow the selected mode (HMI halo)
+	bObjectTooSmall		: BOOL;			// mismatch: object of pair 1+2 too small for the tooling's minimum spacing (HMI halo)
+	bObject34TooSmall	: BOOL;			// mismatch: object of pair 3+4 too small for the tooling's minimum spacing (HMI halo)
+	bObject23TooSmall	: BOOL;			// mismatch: object between Movers 2 and 3 too small (HMI halo)
+	nState				: INT;			// PRG_XtsDemo step (E_XtsDemoState)
+	sState				: STRING(80);	// state as text
+	bRunning			: BOOL;			// a mode is running (not idle)
+	bReady				: BOOL;			// Go would do something now
+	sGoLabel			: STRING(20);	// GO button text: what the next press does (Reset, Load, Clamp, Go)
+	nGoColor			: INT;			// GO button colour: 0 grey (not ready), 1 yellow, 2 violet, 3 orange, 4 green
+	bError				: BOOL;
+	nErrorId			: UDINT;
+	bMoverIdValid		: BOOL;			// Mover 1 detected (start-up done)
+	sXtsStatus			: STRING(80);	// start-up / Mover 1 detection status
+	lrTrackLength		: LREAL := 1500.0;	// mm
+	aMoverPosition		: ARRAY[1..4] OF LREAL;	// mm on the track (0 .. lrTrackLength)
+	aMoverVelocity		: ARRAY[1..4] OF LREAL;	// mm/s
+	aMoverEnabled		: ARRAY[1..4] OF BOOL;
+	aMoverError			: ARRAY[1..4] OF BOOL;
+	aMoverForceFollow	: ARRAY[1..4] OF BOOL;	// this mover takes the force of the mover ahead of it
+	aMoverState			: ARRAY[1..4] OF STRING(20);	// Off, Ready, Moving, Force Follow, Error
+	// ---- Speed Followers speed slider and Free Jog dial (3D view overlay)
+	lrSpeedRequest		: LREAL;		// mm/s, ring speed from the HMI slider (0 .. lrSpeedLimit; 0 pauses)
+	lrSpeedActual		: LREAL;		// mm/s, ring speed commanded now
+	bSpeedSlider		: BOOL;			// Speed Followers is running: show the slider
+	lrJogAngle			: LREAL;		// deg, jog dial: Mover 1's target angle around the track (0 = position 0;
+										// beyond 360 / below 0 keeps going round)
+	lrJogAngleActual	: LREAL;		// deg, Mover 1's angle now (same scale as lrJogAngle)
+	bJogDial			: BOOL;			// Free Jog is ready: show the dial
+	// ---- CPU load (FB_CoreLoad, every 0.5 s)
+	aCoreIsTwinCAT		: ARRAY[0..15] OF BOOL;	// the core runs TwinCAT tasks
+	aCoreLoad			: ARRAY[0..15] OF UINT;	// %, TwinCAT load of the core
+	nWindowsLoad		: UINT;			// %, Windows CPU load (all Windows cores)
+	bWindowsLoadValid	: BOOL;
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

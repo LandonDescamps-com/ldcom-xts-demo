@@ -1,0 +1,113 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="PRG_XtsMoverId" Id="{dcba4a9c-7b35-4d84-b812-5705a12e0274}" SpecialFunc="None">
+    <Declaration><![CDATA[// XTS start-up: Mover 1 ID detection, automatic after every PLC start (download, activation, power cycle).
+// Sequence: initialize the XTS environment, wait until all mover positions are valid, trigger the Mover 1
+// detection, wait for the result. On an error or a timeout it retries after RETRY_DELAY, up to MAX_RETRIES;
+// then it stops in Fault until bRetry. Movement is allowed only while bMoverIdValid is TRUE.
+// Processing unit with ID detection mode Standard (no Mover 1 plate): bMoverIdValid as soon as positions are valid.
+PROGRAM PRG_XtsMoverId
+VAR_OUTPUT
+	bMoverIdValid			: BOOL;			// Mover 1 detected: movement allowed
+	bMoverIdError			: BOOL;			// detection failed MAX_RETRIES times (Fault); see the Error List
+	eState					: E_XtsMoverIdState;	// step of the start-up sequence
+	sStatus					: STRING(80);	// for the HMI
+	nRetries				: INT;
+END_VAR
+VAR
+	bRetry					: BOOL;			// set TRUE (online) to start again after a fault
+	fbXtsEnvironment		: FB_TcIoXtsEnvironment;
+	bPositionsValid			: BOOL;
+	bModeIsMover1			: BOOL;
+	tonTimeout				: TON;
+	tonRetryDelay			: TON;
+END_VAR
+VAR CONSTANT
+	DETECTION_TIMEOUT		: TIME := T#10S;
+	RETRY_DELAY				: TIME := T#2S;
+	MAX_RETRIES				: INT := 5;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// the XTS processing unit can be read only after the environment is initialized
+IF eState >= E_XtsMoverIdState.WaitPositions THEN
+	bPositionsValid	:= fbXtsEnvironment.XpuTcIo(1).GetAreAllPositionsValid();
+	bModeIsMover1	:= fbXtsEnvironment.XpuTcIo(1).GetMoverIdDetectionMode() = MoverIdDetectionMode.Mover1;
+END_IF
+
+tonTimeout(IN := eState = E_XtsMoverIdState.WaitResult, PT := DETECTION_TIMEOUT);
+tonRetryDelay(IN := eState = E_XtsMoverIdState.RetryDelay, PT := RETRY_DELAY);
+
+CASE eState OF
+E_XtsMoverIdState.Init:	// initialize the XTS environment (Beckhoff sample: Init(TRUE) until done, then Init(FALSE))
+	sStatus := 'XTS: Initializing';
+	bMoverIdValid := FALSE;
+	IF fbXtsEnvironment.Init(TRUE) THEN
+		fbXtsEnvironment.Init(FALSE);
+		eState := E_XtsMoverIdState.InitCheck;
+	END_IF
+
+E_XtsMoverIdState.InitCheck:	// check that the initialization succeeded
+	IF fbXtsEnvironment.P_IsInitialized THEN
+		eState := E_XtsMoverIdState.WaitPositions;
+	END_IF
+
+E_XtsMoverIdState.WaitPositions:	// wait until every mover has a valid position
+	sStatus := 'XTS: Waiting for Mover Positions';
+	bMoverIdValid := FALSE;
+	IF bPositionsValid THEN
+		IF bModeIsMover1 THEN
+			eState := E_XtsMoverIdState.Trigger;
+		ELSE
+			eState := E_XtsMoverIdState.Done;		// ID detection mode Standard: nothing to detect
+		END_IF
+	END_IF
+
+E_XtsMoverIdState.Trigger:	// trigger the Mover 1 detection
+	sStatus := 'XTS: Detecting Mover 1';
+	fbXtsEnvironment.XpuTcIo(1).TriggerMoverIdDetection();
+	eState := E_XtsMoverIdState.WaitResult;
+
+E_XtsMoverIdState.WaitResult:	// wait for the result
+	IF fbXtsEnvironment.XpuTcIo(1).GetIsMoverIdDetectionValid() THEN
+		nRetries		:= 0;
+		bMoverIdError	:= FALSE;
+		eState			:= E_XtsMoverIdState.Done;
+	ELSIF fbXtsEnvironment.XpuTcIo(1).GetHasMoverIdDetectionError() OR tonTimeout.Q THEN
+		nRetries := nRetries + 1;
+		IF nRetries >= MAX_RETRIES THEN
+			bMoverIdError	:= TRUE;
+			eState			:= E_XtsMoverIdState.Fault;
+		ELSE
+			eState			:= E_XtsMoverIdState.RetryDelay;
+		END_IF
+	END_IF
+
+E_XtsMoverIdState.RetryDelay:	// short delay, then try again
+	sStatus := 'XTS: Mover 1 Detection Failed, Retrying';
+	IF tonRetryDelay.Q THEN
+		eState := E_XtsMoverIdState.WaitPositions;
+	END_IF
+
+E_XtsMoverIdState.Done:	// done: movement allowed; start over if positions or the detection are lost
+	sStatus := 'XTS: Ready';
+	bMoverIdValid := TRUE;
+	IF NOT bPositionsValid OR (bModeIsMover1 AND NOT fbXtsEnvironment.XpuTcIo(1).GetIsMoverIdDetectionValid()) THEN
+		bMoverIdValid	:= FALSE;
+		eState			:= E_XtsMoverIdState.WaitPositions;
+	END_IF
+
+E_XtsMoverIdState.Fault:	// fault: no movement until bRetry
+	sStatus := 'XTS: Mover 1 Not Detected (See Error List), Set bRetry';
+	bMoverIdValid := FALSE;
+	IF bRetry THEN
+		bRetry			:= FALSE;
+		bMoverIdError	:= FALSE;
+		nRetries		:= 0;
+		eState			:= E_XtsMoverIdState.WaitPositions;
+	END_IF
+END_CASE
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

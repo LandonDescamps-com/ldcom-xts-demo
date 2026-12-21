@@ -1,0 +1,697 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_XtsMoverPair" Id="{f21811fa-28a8-4350-879e-987c794baef2}" SpecialFunc="None">
+    <Declaration><![CDATA[// Two XTS movers as one group. Commands go to the leader; the follower is geared 1:1 to it (NC) and keeps
+// its spacing. Optional force follow: the follower's Mover Controller takes the leader's force (XTS force
+// coupling, Mover Controller parameter ForceCouple). Meant for two movers joined by a part, e.g. a clamped
+// stack; without a part between them the follower runs without its own position control. Switch it only at
+// standstill (SetForceFollow).
+// Spacing (Space): while uncoupled the pair opens or closes to a set spacing, e.g. to load an object between
+// the movers and clamp it. When the closing follower stops on the object, its setpoint is pulled back to where it
+// stopped: no lag is left that a higher force limit (another pair closing later) or the full force (run) would
+// press into the object.
+// Curve cam (Couple with bCurveCam, cam set with UseCam): instead of 1:1 gearing the follower runs on
+// FB_XtsCurveCam, which keeps the tooling's clamping points the same distance apart on the curves.
+// Lag watch: when either mover falls more than LAG_STOP behind its setpoint, the pair stops at once and hard
+// (the follower is geared to the leader's setpoint, so stopping the leader stops both together); bLagStop and
+// bError stay set until Reset.
+// Train: two inputs let a block work on movers that another block also handles. bLeaderDriven: the leader is moved
+// or coupled by another block; this block then neither halts it nor watches its lag. bExternalPower: both movers
+// are powered and reset by other blocks (the link between Movers 2 and 3).
+// Call the block every cycle; command it with the methods.
+//	fbPair12 : FB_XtsMoverPair;
+//	fbPair12.Init(axLeader := GVL_Motion.aMover[1], axFollower := GVL_Motion.aMover[2], sName := 'Pair 1+2',
+//		nLeaderControllerOid := 16#01010170, nFollowerControllerOid := 16#01010180);	// once
+//	fbPair12();																			// every cycle
+FUNCTION_BLOCK FB_XtsMoverPair
+VAR_INPUT
+	bLeaderDriven			: BOOL;		// the leader is moved by another block: no halt and no lag watch for it here
+	bExternalPower			: BOOL;		// both movers are powered and reset by other blocks
+END_VAR
+VAR_OUTPUT
+	sPairName				: STRING(40);
+	bInitialized			: BOOL;
+	bEnabled				: BOOL;		// both movers powered
+	bCoupled				: BOOL;		// the follower is geared to the leader
+	bMoving					: BOOL;		// a move of the leader is running
+	bHalting				: BOOL;		// a halt is running
+	bMoveDone				: BOOL;		// the last move reached its target
+	bForceFollowActive		: BOOL;		// the follower's controller takes the leader's force
+	bForceFollowBusy		: BOOL;		// switching force follow
+	bSpacing				: BOOL;		// a spacing move runs (pair uncoupled)
+	bSpaced					: BOOL;		// the last spacing move reached its target
+	bOnObject				: BOOL;		// the last closing stopped on the object (force limit) before the target
+	bShifted				: BOOL;		// the last Shift reached its target
+	bLagStop				: BOOL;		// stopped because a mover fell behind (latched until Reset)
+	bError					: BOOL;
+	nErrorId				: UDINT;	// NC error of an axis, or the ADS error of the force follow switch
+	lrLeaderPosition		: LREAL;	// mm on the track (0 .. TRACK_LENGTH)
+	lrFollowerPosition		: LREAL;	// mm on the track (0 .. TRACK_LENGTH)
+	lrSpacing				: LREAL;	// mm, leader to follower along the track
+END_VAR
+VAR
+	refLeaderAxis			: REFERENCE TO AXIS_REF;
+	refFollowerAxis			: REFERENCE TO AXIS_REF;
+	nLeaderOid				: UDINT;	// object id of the leader's XTS Mover Controller
+	nFollowerOid			: UDINT;	// object id of the follower's XTS Mover Controller
+	fbPowerLeader			: MC_Power;
+	fbPowerFollower			: MC_Power;
+	fbResetLeader			: MC_Reset;
+	fbResetFollower			: MC_Reset;
+	fbGearIn				: MC_GearIn;
+	fbGearOut				: MC_GearOut;
+	fbMoveRelative			: MC_MoveRelative;
+	fbHalt					: MC_Halt;
+	fbMoveFollower			: MC_MoveRelative;	// spacing moves of the follower (uncoupled only)
+	fbHaltFollower			: MC_Halt;
+	fbWriteForceCouple		: ADSWRITE;
+	bEnableRequest			: BOOL;
+	bResetRequest			: BOOL;
+	bGearInRequest			: BOOL;
+	bGearOutRequest			: BOOL;
+	bMoveRequest			: BOOL;
+	bHaltRequest			: BOOL;
+	bForceFollowRequest		: BOOL;		// write ForceCouple now
+	bForceFollowWanted		: BOOL;		// value to write: TRUE = couple to the leader
+	bForceFollowError		: BOOL;
+	nForceCoupleValue		: UDINT;	// written to ForceCouple: leader controller OID, or 0 = off
+	lrMoveDistance			: LREAL;
+	lrMoveVelocity			: LREAL;
+	lrMoveAcceleration		: LREAL;
+	bFollowerMoveRequest	: BOOL;
+	bFollowerHaltRequest	: BOOL;
+	bSpaceFailed			: BOOL;		// a spacing move ended with an error (latched until Reset)
+	bStallAccepted			: BOOL;		// this spacing may stop on an object before the target
+	nSpaceStep				: INT;		// 0 idle, 10 leader forward, 15 follower start, 20 follower moving,
+									// 25 follower stopping on the object, 30 setpoint back to the object,
+									// 40 shifting (Shift: leader and follower together; MoveSingle: one of them)
+	lrSpaceTarget			: LREAL;	// mm, spacing to reach
+	lrFollowerDistance		: LREAL;	// mm, follower move (> 0 forward)
+	lrSpaceVelocity			: LREAL;
+	lrSpaceAcceleration		: LREAL;
+	lrHaltDeceleration		: LREAL := 5000.0;	// mm/s², QUICK_STOP_DECELERATION after a lag stop
+	refCam					: REFERENCE TO FB_XtsCurveCam;	// curve cam of this pair (UseCam)
+	bCamCoupled				: BOOL;		// coupled on the curve cam (not geared)
+	nCoupleStep				: INT;		// curve cam: 0 idle, 10 building, 20 engaging, 30 disengaging
+END_VAR
+VAR CONSTANT
+	TRACK_LENGTH			: LREAL := 1500.0;		// mm, closed track (encoder modulo of the mover axes)
+	TCCOM_ADS_PORT			: UINT := 10;			// ADS port of the TcCOM object server
+	PTCID_FORCE_COUPLE		: UDINT := 16#03080407;	// XtsMoverController parameter ForceCouple (TcIoXts.tmc)
+	SPACE_TOLERANCE			: LREAL := 0.5;			// mm, spacing counts as reached
+	CLAMP_LAG				: LREAL := 1.0;			// mm, closing follower this far behind: on the object
+	PULL_BACK_TOLERANCE		: LREAL := 0.05;		// mm, setpoint lag left after stopping on the object
+	PULL_BACK_VELOCITY		: LREAL := 20.0;		// mm/s
+	LAG_STOP				: LREAL := 4.0;			// mm, lag watch (normal running lag is up to about 2 mm)
+	HALT_DECELERATION		: LREAL := 5000.0;		// mm/s²
+	QUICK_STOP_DECELERATION	: LREAL := 20000.0;		// mm/s², lag stop
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bInitialized OR NOT __ISVALIDREF(refLeaderAxis) OR NOT __ISVALIDREF(refFollowerAxis) THEN
+	RETURN;
+END_IF
+
+refLeaderAxis.ReadStatus();
+refFollowerAxis.ReadStatus();
+lrLeaderPosition	:= ModuloPosition(refLeaderAxis.NcToPlc.ActPos);
+lrFollowerPosition	:= ModuloPosition(refFollowerAxis.NcToPlc.ActPos);
+lrSpacing			:= ModuloPosition(lrLeaderPosition - lrFollowerPosition);
+
+// ---- lag watch: a mover fell behind its setpoint (blocked, out of force): stop both together, hard.
+// Not for the follower while it closes on an object (it is meant to stop there).
+IF bEnabled AND NOT bLagStop AND ((ABS(refLeaderAxis.NcToPlc.PosDiff) > LAG_STOP AND NOT bLeaderDriven)
+	OR (ABS(refFollowerAxis.NcToPlc.PosDiff) > LAG_STOP AND NOT (nSpaceStep >= 20 AND bStallAccepted))) THEN
+	bLagStop			:= TRUE;
+	lrHaltDeceleration	:= QUICK_STOP_DECELERATION;
+	bHaltRequest		:= NOT bLeaderDriven OR bMoveRequest;		// a driven leader is stopped by the block that drives it
+	bMoveRequest		:= FALSE;
+	IF bFollowerMoveRequest THEN
+		bFollowerMoveRequest := FALSE;
+		bFollowerHaltRequest := TRUE;
+	END_IF
+	nSpaceStep			:= 0;
+END_IF
+
+// ---- power
+IF bExternalPower THEN
+	bEnabled := NOT refLeaderAxis.Status.Disabled AND NOT refFollowerAxis.Status.Disabled;
+ELSE
+	fbPowerLeader(Axis := refLeaderAxis, Enable := bEnableRequest,
+		Enable_Positive := bEnableRequest, Enable_Negative := bEnableRequest, Override := 100.0);
+	fbPowerFollower(Axis := refFollowerAxis, Enable := bEnableRequest,
+		Enable_Positive := bEnableRequest, Enable_Negative := bEnableRequest, Override := 100.0);
+	bEnabled := fbPowerLeader.Status AND fbPowerFollower.Status;
+END_IF
+
+// ---- reset (both axes; with external power the other blocks reset them)
+IF bExternalPower THEN
+	IF bResetRequest THEN
+		bResetRequest		:= FALSE;
+		bForceFollowError	:= FALSE;
+	END_IF
+ELSE
+	fbResetLeader(Axis := refLeaderAxis, Execute := bResetRequest);
+	fbResetFollower(Axis := refFollowerAxis, Execute := bResetRequest);
+	IF bResetRequest AND (fbResetLeader.Done OR fbResetLeader.Error)
+		AND (fbResetFollower.Done OR fbResetFollower.Error) THEN
+		bResetRequest		:= FALSE;
+		bForceFollowError	:= FALSE;
+	END_IF
+END_IF
+
+// ---- couple / decouple the follower (NC gearing 1:1)
+fbGearIn(Master := refLeaderAxis, Slave := refFollowerAxis, Execute := bGearInRequest,
+	RatioNumerator := 1.0, RatioDenominator := 1);
+IF bGearInRequest AND fbGearIn.InGear THEN
+	bGearInRequest	:= FALSE;
+	bCoupled		:= TRUE;
+ELSIF bGearInRequest AND fbGearIn.Error THEN
+	bGearInRequest	:= FALSE;
+END_IF
+
+fbGearOut(Slave := refFollowerAxis, Execute := bGearOutRequest);
+IF bGearOutRequest AND (fbGearOut.Done OR fbGearOut.Error) THEN
+	bGearOutRequest	:= FALSE;
+	bCoupled		:= FALSE;
+END_IF
+
+// ---- couple / decouple on the curve cam: build the table, engage; disengage
+CASE nCoupleStep OF
+10:	// table building (2 ms task)
+	IF refCam.bReady THEN
+		refCam.Engage();
+		nCoupleStep := 20;
+	ELSIF refCam.bError THEN
+		nCoupleStep := 0;
+	END_IF
+20:	// engaging: the follower switches to the cam's external setpoints
+	IF refCam.bEngaged THEN
+		bCoupled	:= TRUE;
+		bCamCoupled	:= TRUE;
+		nCoupleStep	:= 0;
+	ELSIF refCam.bError THEN
+		nCoupleStep := 0;
+	END_IF
+30:	// disengaging
+	IF NOT refCam.bEngaged AND NOT refCam.bBusy THEN
+		bCoupled	:= FALSE;
+		bCamCoupled	:= FALSE;
+		nCoupleStep	:= 0;
+	END_IF
+END_CASE
+
+// ---- force follow: write the follower controller's ForceCouple parameter (leader OID or 0)
+IF bForceFollowWanted THEN
+	nForceCoupleValue := nLeaderOid;
+ELSE
+	nForceCoupleValue := 0;
+END_IF
+fbWriteForceCouple(NETID := '', PORT := TCCOM_ADS_PORT, IDXGRP := nFollowerOid, IDXOFFS := PTCID_FORCE_COUPLE,
+	LEN := SIZEOF(nForceCoupleValue), SRCADDR := ADR(nForceCoupleValue), WRITE := bForceFollowRequest,
+	TMOUT := T#2S);
+IF bForceFollowRequest AND NOT fbWriteForceCouple.BUSY THEN
+	bForceFollowRequest := FALSE;
+	IF fbWriteForceCouple.ERR THEN
+		bForceFollowError	:= TRUE;
+		nErrorId			:= fbWriteForceCouple.ERRID;
+	ELSE
+		bForceFollowActive	:= bForceFollowWanted;
+	END_IF
+END_IF
+bForceFollowBusy := bForceFollowRequest;
+
+// ---- move the leader (the follower comes along)
+fbMoveRelative(Axis := refLeaderAxis, Execute := bMoveRequest, Distance := lrMoveDistance,
+	Velocity := lrMoveVelocity, Acceleration := lrMoveAcceleration, Deceleration := lrMoveAcceleration);
+IF bMoveRequest THEN
+	IF fbMoveRelative.Done THEN
+		bMoveRequest	:= FALSE;
+		bMoving			:= FALSE;
+		bMoveDone		:= TRUE;
+	ELSIF fbMoveRelative.Error OR fbMoveRelative.CommandAborted THEN
+		bMoveRequest	:= FALSE;
+		bMoving			:= FALSE;
+	END_IF
+ELSE
+	bMoving := FALSE;		// no move requested (finished, aborted by Halt, or cancelled): not moving any more
+END_IF
+
+// ---- follower moves (only while uncoupled: spacing; step 30 pulls the setpoint back at PULL_BACK_VELOCITY)
+fbMoveFollower(Axis := refFollowerAxis, Execute := bFollowerMoveRequest, Distance := lrFollowerDistance,
+	Velocity := SEL(nSpaceStep = 30, lrSpaceVelocity, PULL_BACK_VELOCITY),
+	Acceleration := lrSpaceAcceleration, Deceleration := lrSpaceAcceleration);
+fbHaltFollower(Axis := refFollowerAxis, Execute := bFollowerHaltRequest, Deceleration := lrHaltDeceleration);
+IF bFollowerHaltRequest AND (fbHaltFollower.Done OR fbHaltFollower.Error) THEN
+	bFollowerHaltRequest := FALSE;
+END_IF
+
+// ---- spacing sequence (started by Space)
+CASE nSpaceStep OF
+10:	// leader forward (opening)
+	IF NOT bMoveRequest THEN
+		IF bMoveDone THEN
+			nSpaceStep := 15;
+		ELSE
+			bSpaceFailed	:= TRUE;
+			nSpaceStep		:= 0;
+		END_IF
+	END_IF
+15:	// follower: the rest of the way (> 0 forward = closing, < 0 back = opening)
+	lrFollowerDistance := lrSpacing - lrSpaceTarget;
+	IF ABS(lrFollowerDistance) <= SPACE_TOLERANCE THEN
+		bSpaced		:= TRUE;
+		nSpaceStep	:= 0;
+	ELSE
+		bFollowerMoveRequest	:= TRUE;
+		nSpaceStep				:= 20;
+	END_IF
+20:	// follower moving; when closing it may stop on the object (force limit) before the target: it then falls
+	// behind its setpoint, and CLAMP_LAG counts as clamped
+	IF fbMoveFollower.Done THEN
+		bFollowerMoveRequest	:= FALSE;
+		bSpaced					:= TRUE;
+		nSpaceStep				:= 0;
+	ELSIF bStallAccepted AND ABS(refFollowerAxis.NcToPlc.PosDiff) > CLAMP_LAG THEN
+		bFollowerMoveRequest	:= FALSE;
+		bFollowerHaltRequest	:= TRUE;
+		bOnObject				:= TRUE;
+		nSpaceStep				:= 25;
+	ELSIF fbMoveFollower.Error OR fbMoveFollower.CommandAborted THEN
+		bFollowerMoveRequest	:= FALSE;
+		bSpaceFailed			:= TRUE;
+		nSpaceStep				:= 0;
+	END_IF
+25:	// follower stopping on the object; then its setpoint back to where it stopped (PosDiff = setpoint - actual)
+	IF NOT bFollowerHaltRequest THEN
+		lrFollowerDistance := -refFollowerAxis.NcToPlc.PosDiff;
+		IF ABS(lrFollowerDistance) <= PULL_BACK_TOLERANCE THEN
+			bSpaced		:= TRUE;
+			nSpaceStep	:= 0;
+		ELSE
+			bFollowerMoveRequest	:= TRUE;
+			nSpaceStep				:= 30;
+		END_IF
+	END_IF
+30:	// pulling the setpoint back to the object
+	IF fbMoveFollower.Done THEN
+		bFollowerMoveRequest	:= FALSE;
+		bSpaced					:= TRUE;
+		nSpaceStep				:= 0;
+	ELSIF fbMoveFollower.Error OR fbMoveFollower.CommandAborted THEN
+		bFollowerMoveRequest	:= FALSE;
+		bSpaceFailed			:= TRUE;
+		nSpaceStep				:= 0;
+	END_IF
+40:	// Shift: leader and follower move the same distance at the same time; MoveSingle: one of them moves
+	IF bFollowerMoveRequest AND fbMoveFollower.Done THEN
+		bFollowerMoveRequest := FALSE;
+	ELSIF bFollowerMoveRequest AND (fbMoveFollower.Error OR fbMoveFollower.CommandAborted) THEN
+		bFollowerMoveRequest	:= FALSE;
+		bSpaceFailed			:= TRUE;
+	END_IF
+	IF NOT bMoveRequest AND NOT bFollowerMoveRequest THEN
+		IF bMoveDone AND NOT bSpaceFailed THEN
+			bShifted := TRUE;
+		ELSE
+			bSpaceFailed := TRUE;
+		END_IF
+		nSpaceStep := 0;
+	END_IF
+END_CASE
+bSpacing := nSpaceStep <> 0;
+
+// ---- halt the leader
+fbHalt(Axis := refLeaderAxis, Execute := bHaltRequest, Deceleration := lrHaltDeceleration);
+IF bHaltRequest AND (fbHalt.Done OR fbHalt.Error) THEN
+	bHaltRequest := FALSE;
+END_IF
+bHalting := bHaltRequest OR bFollowerHaltRequest;
+
+// ---- errors (axes, motion blocks, force follow switch)
+bError := refLeaderAxis.Status.Error OR refFollowerAxis.Status.Error
+	OR fbPowerLeader.Error OR fbPowerFollower.Error OR fbGearIn.Error OR fbGearOut.Error
+	OR fbMoveRelative.Error OR fbHalt.Error OR bForceFollowError
+	OR fbMoveFollower.Error OR fbHaltFollower.Error OR bSpaceFailed OR bLagStop
+	OR (__ISVALIDREF(refCam) AND (bCamCoupled OR nCoupleStep <> 0) AND refCam.bError);
+IF refLeaderAxis.Status.Error THEN
+	nErrorId := refLeaderAxis.Status.ErrorID;
+ELSIF refFollowerAxis.Status.Error THEN
+	nErrorId := refFollowerAxis.Status.ErrorID;
+ELSIF NOT bError THEN
+	nErrorId := 0;
+END_IF
+IF NOT bEnabled THEN
+	bMoving := FALSE;
+END_IF
+bMoving := bMoving OR bFollowerMoveRequest;		// a spacing move of the follower counts as moving
+]]></ST>
+    </Implementation>
+    <Method Name="Init" Id="{ae10e21e-15a6-4952-aa21-72690acd9b50}">
+      <Declaration><![CDATA[// Once, before the first call: the two axes of the pair (leader in front, follower behind it) and the
+// object ids of their XTS Mover Controllers (TcCOM Objects > Mover Controller n > Object > Object Id).
+METHOD Init
+VAR_IN_OUT
+	axLeader				: AXIS_REF;
+	axFollower				: AXIS_REF;
+END_VAR
+VAR_INPUT
+	sName					: STRING(40);
+	nLeaderControllerOid	: UDINT;
+	nFollowerControllerOid	: UDINT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[refLeaderAxis	REF= axLeader;
+refFollowerAxis	REF= axFollower;
+sPairName		:= sName;
+nLeaderOid		:= nLeaderControllerOid;
+nFollowerOid	:= nFollowerControllerOid;
+bInitialized	:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="UseCam" Id="{b4a1c7e2-9d3f-4e6b-8a50-1c2d3e4f5a61}">
+      <Declaration><![CDATA[// The curve cam of this pair (PRG_XtsCurve.aCam[n]), for Couple with bCurveCam.
+METHOD UseCam
+VAR_IN_OUT
+	fbCam	: FB_XtsCurveCam;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[refCam REF= fbCam;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Enable" Id="{0ded6c7e-4db2-4481-a428-aa37afd4beb4}">
+      <Declaration><![CDATA[// Powers both movers.
+METHOD Enable
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bEnableRequest := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Disable" Id="{e82c456c-0db1-4d58-ae1e-9e6c6a80256e}">
+      <Declaration><![CDATA[// Removes power from both movers (halt first: a moving pair stops hard).
+METHOD Disable
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bEnableRequest			:= FALSE;
+bMoveRequest			:= FALSE;
+bGearInRequest			:= FALSE;
+bFollowerMoveRequest	:= FALSE;
+nSpaceStep				:= 0;
+bSpacing				:= FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{c75fa4ad-5194-4ae6-b5dc-8e00178c0571}">
+      <Declaration><![CDATA[// Resets errors on both axes and the force follow switch.
+METHOD Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bMoveRequest			:= FALSE;
+bHaltRequest			:= FALSE;
+bGearInRequest			:= FALSE;
+bFollowerMoveRequest	:= FALSE;
+bFollowerHaltRequest	:= FALSE;
+nSpaceStep				:= 0;
+bSpacing				:= FALSE;
+bSpaceFailed			:= FALSE;
+bLagStop				:= FALSE;
+lrHaltDeceleration		:= HALT_DECELERATION;
+bResetRequest			:= TRUE;
+IF __ISVALIDREF(refCam) THEN
+	refCam.Reset();		// an engaged cam disengages
+END_IF
+IF bCamCoupled OR nCoupleStep <> 0 THEN
+	nCoupleStep := 30;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Couple" Id="{0b4e9b85-7a0c-4864-bb92-b4860cc6fd65}">
+      <Declaration><![CDATA[// Gears the follower 1:1 to the leader, or (bCurveCam, cam set with UseCam) couples it on the curve cam; the
+// spacing at this moment is kept. Both enabled and standing still. bCoupled when done.
+METHOD Couple : BOOL
+VAR_INPUT
+	bCurveCam			: BOOL;		// couple on the curve cam instead of 1:1 gearing
+	lrToolLever			: LREAL;	// mm, clamping point ahead of / behind the mover centre (curve cam)
+	lrToolMinSpacing	: LREAL;	// mm, the cam never commands less
+	lrToolGuideArm		: LREAL;	// mm, mast to the guide disc that turns the tooling (curve cam; 0 = fixed on the mover)
+	bGuidesApart		: BOOL;		// the guide arms point away from the gap (curve cam; middle gap of a train)
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bEnabled AND NOT bError AND NOT bMoving AND NOT bCoupled AND nCoupleStep = 0 THEN
+	IF bCurveCam AND __ISVALIDREF(refCam) THEN
+		IF refCam.Build(lrToolLever := lrToolLever, lrToolMinSpacing := lrToolMinSpacing,
+			lrToolGuideArm := lrToolGuideArm, bGuidesApart := bGuidesApart) THEN
+			nCoupleStep	:= 10;
+			Couple		:= TRUE;
+		END_IF
+	ELSE
+		bGearInRequest	:= TRUE;
+		Couple			:= TRUE;
+	END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Decouple" Id="{2c16bb23-ef29-425b-9151-3093fae97915}">
+      <Declaration><![CDATA[// Releases the follower from the leader or the curve cam (switch force follow off first). Nothing to do when not
+// coupled. NOT bCoupled when done.
+METHOD Decouple
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bGearInRequest := FALSE;
+IF bCamCoupled OR nCoupleStep = 10 OR nCoupleStep = 20 THEN
+	refCam.Disengage();
+	nCoupleStep := 30;
+ELSIF bCoupled THEN
+	bGearOutRequest := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SetForceFollow" Id="{39ff949b-db5b-4693-80c6-46d5f2689a35}">
+      <Declaration><![CDATA[// Switches force follow on or off: the follower's Mover Controller takes the leader's force. Only while the
+// pair is coupled and standing still; returns FALSE when the switch cannot run now.
+METHOD SetForceFollow : BOOL
+VAR_INPUT
+	bOn		: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bCoupled AND NOT bMoving AND NOT bHalting AND NOT bForceFollowRequest
+	AND nLeaderOid <> 0 AND nFollowerOid <> 0 THEN
+	bForceFollowWanted	:= bOn;
+	bForceFollowRequest	:= TRUE;
+	SetForceFollow		:= TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="MoveBy" Id="{24b41fe7-d111-42e7-ab51-54e62612f9e6}">
+      <Declaration><![CDATA[// Moves the pair lrDistance mm (positive = forward). FALSE when the pair cannot take a move now.
+METHOD MoveBy : BOOL
+VAR_INPUT
+	lrDistance		: LREAL;	// mm
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bEnabled AND bCoupled AND NOT bError AND NOT bMoveRequest AND NOT bHaltRequest AND NOT bForceFollowRequest THEN
+	lrMoveDistance		:= lrDistance;
+	lrMoveVelocity		:= lrVelocity;
+	lrMoveAcceleration	:= lrAcceleration;
+	bMoveRequest		:= TRUE;
+	bMoving				:= TRUE;
+	bMoveDone			:= FALSE;
+	MoveBy				:= TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Space" Id="{46417917-086c-4142-b495-17bd5d0b9eed}">
+      <Declaration><![CDATA[// Moves the pair to a spacing (leader to follower, mm) while uncoupled and standing still.
+// Opening: the leader goes forward (up to lrRoomAhead), the follower back for the rest (up to lrRoomBehind).
+// Closing: the follower goes forward. bStopOnObject: when closing, the follower may stop on an object before the
+// target (force limit); falling CLAMP_LAG behind there counts as done (bOnObject).
+// FALSE when the pair cannot start now or the room is too small. Done: bSpaced; running: bSpacing.
+METHOD Space : BOOL
+VAR_INPUT
+	lrTarget		: LREAL;	// mm, leader to follower
+	lrRoomAhead		: LREAL;	// mm the leader may go forward
+	lrRoomBehind	: LREAL;	// mm the follower may go back
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+	bStopOnObject	: BOOL;
+END_VAR
+VAR
+	lrOpen			: LREAL;	// mm the spacing grows (< 0: closes)
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrOpen := lrTarget - lrSpacing;
+IF NOT bEnabled OR bCoupled OR bError OR bMoveRequest OR bHaltRequest OR bFollowerMoveRequest
+	OR bFollowerHaltRequest OR nSpaceStep <> 0
+	OR lrOpen > MAX(lrRoomAhead, 0.0) + MAX(lrRoomBehind, 0.0) + SPACE_TOLERANCE THEN
+	RETURN;
+END_IF
+lrSpaceTarget		:= lrTarget;
+lrSpaceVelocity		:= lrVelocity;
+lrSpaceAcceleration	:= lrAcceleration;
+bStallAccepted		:= bStopOnObject;
+bSpaced				:= FALSE;
+bOnObject			:= FALSE;
+IF lrOpen > SPACE_TOLERANCE AND lrRoomAhead > SPACE_TOLERANCE THEN
+	// the leader opens as far as it may, the follower does the rest
+	lrMoveDistance		:= MIN(lrOpen, lrRoomAhead);
+	lrMoveVelocity		:= lrVelocity;
+	lrMoveAcceleration	:= lrAcceleration;
+	bMoveRequest		:= TRUE;
+	bMoving				:= TRUE;
+	bMoveDone			:= FALSE;
+	nSpaceStep			:= 10;
+ELSE
+	nSpaceStep			:= 15;
+END_IF
+bSpacing	:= TRUE;
+Space		:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Shift" Id="{c7d2e5f8-1a3b-4c6d-9e0f-2b4c6d8e0a11}">
+      <Declaration><![CDATA[// Moves leader and follower the same distance at the same time (> 0 forward), uncoupled and standing still:
+// the pair keeps its spacing. The caller checks the room on the track. FALSE when the pair cannot start now.
+// Done: bShifted.
+METHOD Shift : BOOL
+VAR_INPUT
+	lrDistance		: LREAL;	// mm
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bEnabled OR bCoupled OR bError OR bMoveRequest OR bHaltRequest OR bFollowerMoveRequest
+	OR bFollowerHaltRequest OR nSpaceStep <> 0 THEN
+	RETURN;
+END_IF
+lrMoveDistance			:= lrDistance;
+lrMoveVelocity			:= lrVelocity;
+lrMoveAcceleration		:= lrAcceleration;
+lrFollowerDistance		:= lrDistance;
+lrSpaceVelocity			:= lrVelocity;
+lrSpaceAcceleration		:= lrAcceleration;
+bMoveRequest			:= TRUE;
+bMoving					:= TRUE;
+bMoveDone				:= FALSE;
+bFollowerMoveRequest	:= TRUE;
+bStallAccepted			:= FALSE;
+bShifted				:= FALSE;
+bSpaced					:= FALSE;
+nSpaceStep				:= 40;
+bSpacing				:= TRUE;
+Shift					:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="MoveSingle" Id="{c7d2e5f8-1a3b-4c6d-9e0f-2b4c6d8e0a13}">
+      <Declaration><![CDATA[// Moves one mover of the pair alone (> 0 forward), uncoupled and standing still, e.g. to its start point. The
+// caller checks the room on the track. FALSE when the pair cannot start now. Done: bShifted.
+METHOD MoveSingle : BOOL
+VAR_INPUT
+	bFollower		: BOOL;		// TRUE: the follower moves, FALSE: the leader
+	lrDistance		: LREAL;	// mm
+	lrVelocity		: LREAL;	// mm/s
+	lrAcceleration	: LREAL;	// mm/s², also used to brake
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF NOT bEnabled OR bCoupled OR bError OR bMoveRequest OR bHaltRequest OR bFollowerMoveRequest
+	OR bFollowerHaltRequest OR nSpaceStep <> 0 THEN
+	RETURN;
+END_IF
+IF bFollower THEN
+	lrFollowerDistance		:= lrDistance;
+	lrSpaceVelocity			:= lrVelocity;
+	lrSpaceAcceleration		:= lrAcceleration;
+	bFollowerMoveRequest	:= TRUE;
+	bMoveDone				:= TRUE;		// no leader move to wait for
+ELSE
+	lrMoveDistance			:= lrDistance;
+	lrMoveVelocity			:= lrVelocity;
+	lrMoveAcceleration		:= lrAcceleration;
+	bMoveRequest			:= TRUE;
+	bMoveDone				:= FALSE;
+END_IF
+bMoving			:= TRUE;
+bStallAccepted	:= FALSE;
+bShifted		:= FALSE;
+bSpaced			:= FALSE;
+nSpaceStep		:= 40;
+bSpacing		:= TRUE;
+MoveSingle		:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Halt" Id="{2bb62c92-1258-4712-8f1e-2c46db139673}">
+      <Declaration><![CDATA[// Stops the pair (the running move is aborted, also a spacing move of the follower). bQuick: with the hard
+// deceleration of a lag stop. A leader that another block drives (bLeaderDriven) is only halted when this block
+// itself is moving it.
+METHOD Halt
+VAR_INPUT
+	bQuick		: BOOL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bQuick THEN
+	lrHaltDeceleration := QUICK_STOP_DECELERATION;
+ELSIF NOT bLagStop THEN
+	lrHaltDeceleration := HALT_DECELERATION;
+END_IF
+IF NOT bLeaderDriven OR bMoveRequest THEN
+	bHaltRequest := TRUE;
+END_IF
+bMoveRequest := FALSE;
+IF bFollowerMoveRequest THEN
+	bFollowerMoveRequest := FALSE;
+	bFollowerHaltRequest := TRUE;
+END_IF
+nSpaceStep	:= 0;
+bSpacing	:= FALSE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="DistanceAheadTo" Id="{d25f6858-10f3-46f0-a530-0adb483f2706}">
+      <Declaration><![CDATA[// Distance along the track (forward) from the leader to a position (0 .. TRACK_LENGTH).
+METHOD DistanceAheadTo : LREAL
+VAR_INPUT
+	lrPosition		: LREAL;	// mm on the track
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[DistanceAheadTo := ModuloPosition(lrPosition - lrLeaderPosition);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ModuloPosition" Id="{5c51d488-cbfd-49ef-9836-9bfd7c9aa64c}">
+      <Declaration><![CDATA[// A position or distance folded onto the closed track (0 .. TRACK_LENGTH).
+METHOD ModuloPosition : LREAL
+VAR_INPUT
+	lrPosition		: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ModuloPosition := lrPosition - TRACK_LENGTH * DINT_TO_LREAL(TRUNC(lrPosition / TRACK_LENGTH));
+IF ModuloPosition < 0 THEN
+	ModuloPosition := ModuloPosition + TRACK_LENGTH;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

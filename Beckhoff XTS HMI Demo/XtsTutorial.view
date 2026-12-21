@@ -1,0 +1,255 @@
+<div id="XtsTutorial" data-tchmi-type="TcHmi.Controls.System.TcHmiView" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="100" data-tchmi-width-unit="%" data-tchmi-height="100" data-tchmi-height-unit="%" data-tchmi-creator-viewport-width="1920" data-tchmi-creator-viewport-height="930">
+<script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#F4F6F8"
+}
+</script>
+<script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-view"
+]
+</script>
+  <div id="XtsTutorial_Page" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="100" data-tchmi-width-unit="%" data-tchmi-height="100" data-tchmi-height-unit="%" data-tchmi-min-height="930" data-tchmi-min-height-unit="px" data-tchmi-min-width="1600" data-tchmi-min-width-unit="px">
+  <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-page"
+]
+  </script>
+    <div id="XtsTutorial_Header" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="100" data-tchmi-width-unit="%" data-tchmi-height="72" data-tchmi-height-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-header"
+]
+    </script>
+      <div id="Xts_Text_122" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="28" data-tchmi-left-unit="px" data-tchmi-top="6" data-tchmi-top-unit="px" data-tchmi-width="500" data-tchmi-width-unit="px" data-tchmi-height="36" data-tchmi-height-unit="px" data-tchmi-text="Commissioning Tutorial" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="24" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      </div>
+      <div id="XtsTutorial_Runtime" data-tchmi-type="TcHmi.Controls.System.TcHmiHtmlHost" data-tchmi-left="540" data-tchmi-left-unit="px" data-tchmi-top="10" data-tchmi-top-unit="px" data-tchmi-width="250" data-tchmi-width-unit="px" data-tchmi-height="52" data-tchmi-height-unit="px">
+        <div class="xts-rt" data-xts-runtime="1" data-state="init" title="TwinCAT system state"><span class="xts-rt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm9 4.6v-2.2l-2.4-.5a6.9 6.9 0 0 0-.7-1.7l1.4-2-1.6-1.6-2 1.4a6.9 6.9 0 0 0-1.7-.7L13.1 3h-2.2l-.5 2.4a6.9 6.9 0 0 0-1.7.7l-2-1.4-1.6 1.6 1.4 2a6.9 6.9 0 0 0-.7 1.7L3 10.9v2.2l2.4.5c.2.6.4 1.2.7 1.7l-1.4 2 1.6 1.6 2-1.4c.5.3 1.1.5 1.7.7l.5 2.4h2.2l.5-2.4c.6-.2 1.2-.4 1.7-.7l2 1.4 1.6-1.6-1.4-2c.3-.5.5-1.1.7-1.7l2.4-.5Z"/></svg></span><span class="xts-rt-text"><b>TWINCAT</b><span class="xts-rt-state">...</span></span></div>
+      </div>
+      <div id="Xts_Text_123" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="28" data-tchmi-left-unit="px" data-tchmi-top="44" data-tchmi-top-unit="px" data-tchmi-width="760" data-tchmi-width-unit="px" data-tchmi-height="22" data-tchmi-height-unit="px" data-tchmi-text="LANDONDESCAMPS.COM  |  BECKHOFF XTS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-brand-ld"
+]
+      </script>
+      </div>
+      <div id="XtsTutorial_Logo" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiImage" data-tchmi-left="28" data-tchmi-left-unit="px" data-tchmi-top="44" data-tchmi-top-unit="px" data-tchmi-width="73" data-tchmi-width-unit="px" data-tchmi-height="22" data-tchmi-height-unit="px" data-tchmi-src="Images/Beckhoff_Logo.svg">
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-brand-bk",
+  "xts-logo"
+]
+      </script>
+      </div>
+      <div id="Xts_Text_124" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="112" data-tchmi-left-unit="px" data-tchmi-top="44" data-tchmi-top-unit="px" data-tchmi-width="400" data-tchmi-width-unit="px" data-tchmi-height="22" data-tchmi-height-unit="px" data-tchmi-text="XTS DEMO" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-brand-bk"
+]
+      </script>
+      </div>
+      <div id="XtsTutorial_ModeBubble" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="806" data-tchmi-left-unit="px" data-tchmi-top="10" data-tchmi-top-unit="px" data-tchmi-width="290" data-tchmi-width-unit="px" data-tchmi-height="52" data-tchmi-height-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.10)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 12,
+  "topLeftUnit": "px",
+  "topRight": 12,
+  "topRightUnit": "px",
+  "bottomLeft": 12,
+  "bottomLeftUnit": "px",
+  "bottomRight": 12,
+  "bottomRightUnit": "px"
+}
+      </script>
+      </div>
+      <div id="XtsTutorial_StateBubble" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="1108" data-tchmi-left-unit="px" data-tchmi-top="10" data-tchmi-top-unit="px" data-tchmi-width="432" data-tchmi-width-unit="px" data-tchmi-height="52" data-tchmi-height-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.10)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 12,
+  "topLeftUnit": "px",
+  "topRight": 12,
+  "topRightUnit": "px",
+  "bottomLeft": 12,
+  "bottomLeftUnit": "px",
+  "bottomRight": 12,
+  "bottomRightUnit": "px"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_125" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="820" data-tchmi-left-unit="px" data-tchmi-top="13" data-tchmi-top-unit="px" data-tchmi-width="266" data-tchmi-width-unit="px" data-tchmi-height="16" data-tchmi-height-unit="px" data-tchmi-text="MODE" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="11" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_126" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="820" data-tchmi-left-unit="px" data-tchmi-top="28" data-tchmi-top-unit="px" data-tchmi-width="266" data-tchmi-width-unit="px" data-tchmi-height="32" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stHmi::sMode%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="19" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_127" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1122" data-tchmi-left-unit="px" data-tchmi-top="13" data-tchmi-top-unit="px" data-tchmi-width="410" data-tchmi-width-unit="px" data-tchmi-height="16" data-tchmi-height-unit="px" data-tchmi-text="STATE" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="11" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_128" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1122" data-tchmi-left-unit="px" data-tchmi-top="28" data-tchmi-top-unit="px" data-tchmi-width="410" data-tchmi-width-unit="px" data-tchmi-height="32" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stHmi::sState%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="19" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      </div>
+      <div id="XtsTutorial_Main" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton" data-tchmi-top="12" data-tchmi-top-unit="px" data-tchmi-width="160" data-tchmi-width-unit="px" data-tchmi-height="48" data-tchmi-height-unit="px" data-tchmi-text="Main" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="16" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True" data-tchmi-right="200" data-tchmi-right-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255,255,255,0)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 16,
+  "topLeftUnit": "px",
+  "topRight": 16,
+  "topRightUnit": "px",
+  "bottomLeft": 16,
+  "bottomLeftUnit": "px",
+  "bottomRight": 16,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+[
+  {
+    "event": "XtsTutorial_Main.onPressed",
+    "actions": [
+      {
+        "objectType": "JavaScript",
+        "active": true,
+        "sourceLines": [
+          "TcHmi.View.load('Xts.view');"
+        ],
+        "waitMode": "Synchronous",
+        "asyncWait": true
+      }
+    ]
+  }
+]
+      </script>
+      </div>
+      <div id="XtsTutorial_Config" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton" data-tchmi-top="12" data-tchmi-top-unit="px" data-tchmi-width="160" data-tchmi-width-unit="px" data-tchmi-height="48" data-tchmi-height-unit="px" data-tchmi-text="Configuration" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="16" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True" data-tchmi-right="24" data-tchmi-right-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255,255,255,0)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 16,
+  "topLeftUnit": "px",
+  "topRight": 16,
+  "topRightUnit": "px",
+  "bottomLeft": 16,
+  "bottomLeftUnit": "px",
+  "bottomRight": 16,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+[
+  {
+    "event": "XtsTutorial_Config.onPressed",
+    "actions": [
+      {
+        "objectType": "JavaScript",
+        "active": true,
+        "sourceLines": [
+          "TcHmi.View.load('XtsConfig.view');"
+        ],
+        "waitMode": "Synchronous",
+        "asyncWait": true
+      }
+    ]
+  }
+]
+      </script>
+      </div>
+    </div>
+    <div id="XtsTutorial_Host" data-tchmi-type="TcHmi.Controls.System.TcHmiHtmlHost" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="72" data-tchmi-top-unit="px" data-tchmi-right="0" data-tchmi-right-unit="px" data-tchmi-bottom="0" data-tchmi-bottom-unit="px">
+      <iframe src="Tutorial/index.html" title="XTS commissioning tutorial" style="width:100%;height:100%;border:0;display:block;"></iframe>
+    </div>
+  </div>
+</div>

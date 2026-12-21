@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_XtsObject" Id="{cfc96930-635e-40c5-bd6c-b31dc2d9539f}">
+    <Declaration><![CDATA[// One object carried by the tooling, configured on the HMI configuration page.
+TYPE ST_XtsObject :
+STRUCT
+	sName				: STRING(40);
+	sModel				: STRING(20);		// 3D model key: none, dummyegg, egg, tennisball, softball (the Configuration page lists them)
+	lrClampForce		: LREAL;			// N, clamping force between two movers
+	lrMaxVelocity		: LREAL;			// mm/s
+	lrSize				: LREAL;			// mm along the track between the clamping faces; 0 = not clamped
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

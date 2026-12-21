@@ -1,0 +1,31 @@
+# NuGet packages (restored by NuGet in XAE)
+packages/
+
+# TwinCAT build output and caches
+_Boot/
+_CompileInfo/
+_CompileInfo_Upload/
+_Libraries/
+_Repository/
+*.~u
+*.tpy
+*.tmc
+*.bak
+*.orig
+LineIDs.dbg
+*.compileinfo
+
+# Visual Studio / XAE user files
+.vs/
+*.suo
+*.user
+
+# TwinCAT HMI build output and engineering caches
+Beckhoff XTS HMI Demo/bin/
+Beckhoff XTS HMI Demo/obj/
+Beckhoff XTS HMI Demo/backup_*.Server/
+Beckhoff XTS HMI Demo/engineering.html
+Beckhoff XTS HMI Demo/.engineering_servers/
+
+# Claude Code local settings
+.claude/

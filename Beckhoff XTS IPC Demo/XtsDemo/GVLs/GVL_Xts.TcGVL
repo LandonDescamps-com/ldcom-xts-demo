@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <GVL Name="GVL_Xts" Id="{736c07cd-54ce-4d41-a942-26f137a79caa}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+// XTS demo: the interface to the HMI pages (stHmi) and the tooling / object configuration (stConfig,
+// persistent: survives restarts and downloads). Both are mapped in the TwinCAT HMI server as
+// ADS.PLC1.GVL_Xts.stHmi and ADS.PLC1.GVL_Xts.stConfig.
+VAR_GLOBAL
+	stHmi		: ST_XtsHmi;		// status for the pages, virtual Go / Stop, mode request
+END_VAR
+VAR_GLOBAL CONSTANT
+	// TcCOM object ids of this project's XTS objects (TcCOM Objects > ... > Object tab > Object Id). The XTS Configurator
+	// assigns them when it creates the objects: after building your own XTS configuration, check them and update here.
+	MOVER_CONTROLLER_OID	: ARRAY[1..4] OF UDINT := [16#01010170, 16#01010180, 16#01010190, 16#010101A0];	// Mover Controller 1..4
+	// XTS Parameter Set > General of each mover (force limit). With one set for all four movers (all four ids the
+	// same) two pairs work; a train needs a set per mover: add XTS Parameter Sets 2..4 in the XTS Configurator, give
+	// each Mover Controller its own (Default Parameter Set) and enter the object ids of their General objects here.
+	PARAMETER_SET_OID		: ARRAY[1..4] OF UDINT := [16#01010080, 16#010101B0, 16#01010220, 16#01010290];
+END_VAR
+VAR_GLOBAL PERSISTENT
+	// Tooling geometry from the drawings: clamp offset = distance of the clamping faces from the mover centre,
+	// ahead + behind (Ball holder: cup rims 42.5 + 40.4 = 82.9 mm; Paddle: 3 mm plate). Minimum spacing = the tooling
+	// or the movers touching + 5 mm (Ball holder: cups 82.9 mm; Paddle: movers 55 mm). Ball holder cups: rim opening
+	// 32 mm, 4.6 mm deep, on a crossbar that turns on the mast, steered by a guide disc 60 mm from the mast.
+	// Object sizes are real diameters.
+	stConfig	: ST_XtsConfig := (
+		nTooling := 0,
+		nObject := 0,
+		nObject34 := 0,
+		nObject23 := 0,
+		nBranding := 0,
+		lrRandomMaxVelocity := 1500.0, lrRingMaxVelocity := 2000.0, lrJogMaxVelocity := 2000.0,
+		lrParkVelocity := 400.0, lrCloseVelocity := 50.0,
+		aTooling := [
+			(sName := 'Paddle', sModel := 'paddle', lrMaxVelocity := 2000.0, lrMaxAcceleration := 5000.0,
+				bAllowRandom := TRUE, bAllowSpeed := TRUE, bAllowForce := TRUE,
+				bClamps := TRUE, lrClampOffset := 3.0, lrMinSpacing := 60.0),
+			(sName := 'Ball Holder', sModel := 'ballholder', lrMaxVelocity := 1500.0, lrMaxAcceleration := 4000.0,
+				bAllowRandom := TRUE, bAllowSpeed := TRUE, bAllowForce := TRUE,
+				bClamps := TRUE, lrClampOffset := 82.9, lrMinSpacing := 88.0,
+				lrCupOpening := 32.0, lrCupDepth := 4.6, lrGuideArm := 60.0),
+			(sName := 'Egg Web', sModel := 'eggweb', lrMaxVelocity := 2000.0, lrMaxAcceleration := 3000.0,
+				bAllowRandom := FALSE, bAllowSpeed := TRUE, bAllowForce := FALSE,
+				bClamps := FALSE, lrClampOffset := 0.0, lrMinSpacing := 60.0)],
+		aObject := [
+			(sName := 'None', sModel := 'none', lrClampForce := 0.0, lrMaxVelocity := 4000.0, lrSize := 0.0),
+			(sName := 'Dummy Egg', sModel := 'dummyegg', lrClampForce := 3.0, lrMaxVelocity := 2000.0, lrSize := 45.0),
+			(sName := 'Egg', sModel := 'egg', lrClampForce := 2.0, lrMaxVelocity := 1000.0, lrSize := 45.0),
+			(sName := 'Tennis Ball', sModel := 'tennisball', lrClampForce := 14.0, lrMaxVelocity := 500.0, lrSize := 66.0),
+			(sName := 'Soft Ball', sModel := 'softball', lrClampForce := 3.0, lrMaxVelocity := 1500.0, lrSize := 70.0),
+			(sName := 'Squish Ball', sModel := 'softball', lrClampForce := 15.0, lrMaxVelocity := 300.0, lrSize := 130.0),
+			(sName := 'Object 7', sModel := 'none', lrClampForce := 0.0, lrMaxVelocity := 2000.0, lrSize := 0.0),
+			(sName := 'Object 8', sModel := 'none', lrClampForce := 0.0, lrMaxVelocity := 2000.0, lrSize := 0.0)]);
+END_VAR
+]]></Declaration>
+  </GVL>
+</TcPlcObject>

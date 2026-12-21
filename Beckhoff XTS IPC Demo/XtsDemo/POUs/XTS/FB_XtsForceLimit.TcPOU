@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_XtsForceLimit" Id="{3ebd814a-42c0-4730-a3ea-3c5b3f9bcf2c}" SpecialFunc="None">
+    <Declaration><![CDATA[// Writes the force limit of the XTS mover parameter set (XtsMoverGeneralParameterSet: EnableForceLimit,
+// ForceLimit) over ADS to the TcCOM object. The parameter set is shared, so the limit applies to every mover that
+// uses it. Used by the clamp sequence; Apply only while the movers stand still.
+//	fbForceLimit : FB_XtsForceLimit := (nParameterSetOid := 16#01010080);
+//	fbForceLimit.Apply(bEnable := TRUE, lrForce := 8.0);	fbForceLimit();	// every cycle
+FUNCTION_BLOCK FB_XtsForceLimit
+VAR_INPUT
+	nParameterSetOid	: UDINT;			// TcCOM Objects > XTS Parameter Set n > General > Object Id
+END_VAR
+VAR_OUTPUT
+	bBusy				: BOOL;
+	bError				: BOOL;
+	nErrorId			: UDINT;
+	bActive				: BOOL;				// the limit is written and enabled
+	lrActiveForce		: LREAL;			// N, the written limit
+END_VAR
+VAR
+	{attribute 'conditionalshow'}
+	fbWrite				: ADSWRITE;
+	{attribute 'conditionalshow'}
+	nStep				: INT;
+	{attribute 'conditionalshow'}
+	bWantEnable			: BOOL;
+	{attribute 'conditionalshow'}
+	lrWantForce			: LREAL;
+END_VAR
+VAR CONSTANT
+	TCCOM_ADS_PORT		: UINT := 10;
+	PTCID_ENABLE		: UDINT := 16#03080421;	// EnableForceLimit (BOOL)
+	PTCID_FORCE			: UDINT := 16#0308041A;	// ForceLimit (LREAL, N)
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// enable: 10 write the force, then 20 write the enable; disable: 20 write the enable (FALSE) first, then 10
+// the force, so the limit is never active at the new (lower) force
+CASE nStep OF
+0:
+	fbWrite(WRITE := FALSE);
+10:
+	fbWrite(NETID := '', PORT := TCCOM_ADS_PORT, IDXGRP := nParameterSetOid, IDXOFFS := PTCID_FORCE,
+		LEN := SIZEOF(lrWantForce), SRCADDR := ADR(lrWantForce), WRITE := TRUE, TMOUT := T#2S);
+	IF NOT fbWrite.BUSY THEN
+		fbWrite(WRITE := FALSE);
+		IF fbWrite.ERR THEN
+			bError := TRUE; nErrorId := fbWrite.ERRID; nStep := 0;
+		ELSE
+			lrActiveForce := lrWantForce;
+			nStep := SEL(bWantEnable, 0, 20);		// enabling: the enable comes next
+		END_IF
+	END_IF
+20:
+	fbWrite(NETID := '', PORT := TCCOM_ADS_PORT, IDXGRP := nParameterSetOid, IDXOFFS := PTCID_ENABLE,
+		LEN := SIZEOF(bWantEnable), SRCADDR := ADR(bWantEnable), WRITE := TRUE, TMOUT := T#2S);
+	IF NOT fbWrite.BUSY THEN
+		fbWrite(WRITE := FALSE);
+		IF fbWrite.ERR THEN
+			bError := TRUE; nErrorId := fbWrite.ERRID; nStep := 0;
+		ELSE
+			bActive := bWantEnable;
+			nStep := SEL(bWantEnable, 10, 0);		// disabling: the force comes next
+		END_IF
+	END_IF
+END_CASE
+bBusy := nStep <> 0;
+]]></ST>
+    </Implementation>
+    <Method Name="Apply" Id="{ed29771f-15e7-41dc-8134-237458382c36}">
+      <Declaration><![CDATA[// Writes the force limit (N) and enables or disables it. FALSE while a write is running.
+METHOD Apply : BOOL
+VAR_INPUT
+	bEnable		: BOOL;
+	lrForce		: LREAL;	// N
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF nStep = 0 AND nParameterSetOid <> 0 THEN
+	bWantEnable	:= bEnable;
+	lrWantForce	:= lrForce;
+	bError		:= FALSE;
+	nErrorId	:= 0;
+	nStep		:= SEL(bEnable, 20, 10);	// on: force first; off: enable first
+	Apply		:= TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

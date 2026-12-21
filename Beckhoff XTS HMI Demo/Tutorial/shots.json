@@ -1,0 +1,823 @@
+{
+ "4": {
+  "src": "img/shot-04.png",
+  "step": "F",
+  "caption": "Set velocity, acceleration and jerk limits on the NC axis Parameter tab; online values show what is active on the target.",
+  "w": 1400,
+  "h": 428,
+  "highlights": [
+   {
+    "label": "Parameter tab",
+    "x": 8.04,
+    "y": 7.64,
+    "w": 3.85,
+    "h": 4.04
+   },
+   {
+    "label": "Maximum dynamics limits",
+    "x": 1.92,
+    "y": 24.94,
+    "w": 97.73,
+    "h": 19.55
+   },
+   {
+    "label": "Default dynamics",
+    "x": 1.92,
+    "y": 49.66,
+    "w": 97.73,
+    "h": 14.61
+   }
+  ]
+ },
+ "5": {
+  "src": "img/shot-05.png",
+  "step": "H",
+  "caption": "Right-click the HMI project to publish it to the HMI server or open Manage NuGet Packages.",
+  "w": 500,
+  "h": 580,
+  "highlights": [
+   {
+    "label": "Publish to HMI Server",
+    "x": 12.4,
+    "y": 34.48,
+    "w": 86.6,
+    "h": 3.45
+   },
+   {
+    "label": "Manage NuGet Packages",
+    "x": 12.4,
+    "y": 49.48,
+    "w": 86.6,
+    "h": 3.62
+   }
+  ]
+ },
+ "6": {
+  "src": "img/shot-06.png",
+  "step": "C",
+  "caption": "After the EtherCAT scan the XTS motor modules (AT20xx) appear under Device 1 (EtherCAT).",
+  "w": 389,
+  "h": 378,
+  "highlights": [
+   {
+    "label": "EtherCAT master",
+    "x": 10.28,
+    "y": 5.82,
+    "w": 41.13,
+    "h": 4.76
+   },
+   {
+    "label": "XTS motor modules found",
+    "x": 15.42,
+    "y": 61.64,
+    "w": 69.41,
+    "h": 29.63
+   }
+  ]
+ },
+ "7": {
+  "src": "img/shot-07.png",
+  "step": "D",
+  "caption": "Right-click TcCOM Objects > Add New Item and pick XtsProcessingUnit from the 'XTS with NC2' group.",
+  "w": 642,
+  "h": 910,
+  "highlights": [
+   {
+    "label": "XTS with NC2 group",
+    "x": 14.02,
+    "y": 32.97,
+    "w": 16.36,
+    "h": 1.76
+   },
+   {
+    "label": "XtsProcessingUnit",
+    "x": 19.47,
+    "y": 40.11,
+    "w": 34.27,
+    "h": 1.76
+   },
+   {
+    "label": "OK",
+    "x": 78.97,
+    "y": 4.95,
+    "w": 19.16,
+    "h": 2.2
+   }
+  ]
+ },
+ "8": {
+  "src": "img/shot-08.png",
+  "step": "D",
+  "caption": "Under the processing unit, child objects such as XtsPart, XtsTrack and XtsMover can be inserted.",
+  "w": 1230,
+  "h": 668,
+  "highlights": [
+   {
+    "label": "TcCOM Objects > Processing Unit",
+    "x": 0.0,
+    "y": 14.22,
+    "w": 26.83,
+    "h": 5.54
+   },
+   {
+    "label": "XtsPart",
+    "x": 60.57,
+    "y": 29.34,
+    "w": 10.57,
+    "h": 2.4
+   },
+   {
+    "label": "OK",
+    "x": 88.7,
+    "y": 12.57,
+    "w": 10.0,
+    "h": 3.14
+   }
+  ]
+ },
+ "9": {
+  "src": "img/shot-09.png",
+  "step": "D",
+  "caption": "The new XtsProcessingUnit appears under SYSTEM > TcCOM Objects; its Object tab shows the TcIoXts version.",
+  "w": 1400,
+  "h": 655,
+  "highlights": [
+   {
+    "label": "New XtsProcessingUnit object",
+    "x": 0.0,
+    "y": 40.76,
+    "w": 24.29,
+    "h": 2.75
+   },
+   {
+    "label": "Object tab",
+    "x": 26.86,
+    "y": 5.34,
+    "w": 3.0,
+    "h": 2.75
+   },
+   {
+    "label": "TcIoXts version",
+    "x": 36.43,
+    "y": 28.7,
+    "w": 23.0,
+    "h": 3.05
+   }
+  ]
+ },
+ "10": {
+  "src": "img/shot-10.png",
+  "step": "D",
+  "caption": "In the XTS Configurator, set the mover type, magnet plate type and ID detection mode for the processing unit.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Mover and magnet plate type",
+    "x": 28.12,
+    "y": 38.55,
+    "w": 14.95,
+    "h": 6.71
+   },
+   {
+    "label": "ID Detection Mode",
+    "x": 28.12,
+    "y": 53.82,
+    "w": 14.95,
+    "h": 3.03
+   },
+   {
+    "label": "Next page",
+    "x": 96.24,
+    "y": 94.87,
+    "w": 2.77,
+    "h": 3.42
+   }
+  ]
+ },
+ "11": {
+  "src": "img/shot-11.png",
+  "step": "D",
+  "caption": "Pick the magnet plate type that matches the part number on your movers.",
+  "w": 491,
+  "h": 268,
+  "highlights": [
+   {
+    "label": "Magnet plate AT9001_0550",
+    "x": 51.73,
+    "y": 23.13,
+    "w": 30.14,
+    "h": 8.58
+   }
+  ]
+ },
+ "12": {
+  "src": "img/shot-12.png",
+  "step": "D",
+  "caption": "On the Parts page, check the part length and that the module sequence matches the real track.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Part 1, 1500 mm",
+    "x": 4.06,
+    "y": 32.89,
+    "w": 32.18,
+    "h": 3.29
+   },
+   {
+    "label": "Module sequence",
+    "x": 4.06,
+    "y": 70.13,
+    "w": 32.18,
+    "h": 10.13
+   },
+   {
+    "label": "Next page",
+    "x": 96.14,
+    "y": 94.74,
+    "w": 2.97,
+    "h": 3.95
+   }
+  ]
+ },
+ "13": {
+  "src": "img/shot-13.png",
+  "step": "D",
+  "caption": "These configurator warnings are expected until movers are added; the PC warning can be ignored for a demo.",
+  "w": 1010,
+  "h": 330,
+  "highlights": [
+   {
+    "label": "Expected warnings",
+    "x": 3.47,
+    "y": 29.09,
+    "w": 86.14,
+    "h": 13.94
+   }
+  ]
+ },
+ "14": {
+  "src": "img/shot-14.png",
+  "step": "D",
+  "caption": "On the Tracks page, Track 1 must be closed and included in detection, built from Part 1.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Track 1: closed, in detection",
+    "x": 4.06,
+    "y": 30.0,
+    "w": 32.28,
+    "h": 3.42
+   },
+   {
+    "label": "Length and polarity",
+    "x": 17.03,
+    "y": 47.63,
+    "w": 15.35,
+    "h": 6.97
+   },
+   {
+    "label": "Part 1 assigned",
+    "x": 17.43,
+    "y": 74.34,
+    "w": 18.61,
+    "h": 3.03
+   }
+  ]
+ },
+ "15": {
+  "src": "img/shot-15.png",
+  "step": "D",
+  "caption": "When the Movers page asks, choose 'Use new XTS Controller'.",
+  "w": 1009,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Use new XTS Controller",
+    "x": 35.58,
+    "y": 66.05,
+    "w": 15.06,
+    "h": 3.03
+   },
+   {
+    "label": "Mover count",
+    "x": 25.37,
+    "y": 14.47,
+    "w": 7.43,
+    "h": 3.03
+   }
+  ]
+ },
+ "16": {
+  "src": "img/shot-16.png",
+  "step": "D",
+  "caption": "Enter the number of movers (4); each mover gets an NC axis and a mover controller.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Number of movers",
+    "x": 25.35,
+    "y": 14.61,
+    "w": 7.52,
+    "h": 3.03
+   },
+   {
+    "label": "Movers, axes, controllers",
+    "x": 4.06,
+    "y": 23.29,
+    "w": 32.38,
+    "h": 14.21
+   },
+   {
+    "label": "Mover1 Magnet-Plate option",
+    "x": 4.06,
+    "y": 78.42,
+    "w": 14.06,
+    "h": 2.37
+   }
+  ]
+ },
+ "17": {
+  "src": "img/shot-17.png",
+  "step": "D",
+  "caption": "On the Real-Time page, answer No to the AUX task question for a simple demo.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "No AUX task",
+    "x": 51.88,
+    "y": 56.58,
+    "w": 7.43,
+    "h": 3.03
+   },
+   {
+    "label": "XTS Task 1, 250 us",
+    "x": 71.98,
+    "y": 68.16,
+    "w": 11.88,
+    "h": 15.13
+   }
+  ]
+ },
+ "18": {
+  "src": "img/shot-18.png",
+  "step": "D",
+  "caption": "Optimize offers a task/core layout based on reference IPCs; confirm with Yes.",
+  "w": 1009,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Optimize",
+    "x": 30.92,
+    "y": 14.47,
+    "w": 15.96,
+    "h": 3.16
+   },
+   {
+    "label": "Yes",
+    "x": 43.81,
+    "y": 71.71,
+    "w": 7.43,
+    "h": 3.03
+   }
+  ]
+ },
+ "19": {
+  "src": "img/shot-19.png",
+  "step": "D",
+  "caption": "XTS Task 1 (250 us) runs the processing unit; the other tasks stay in the available list.",
+  "w": 1009,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "XTS Task 1, 250 us",
+    "x": 71.75,
+    "y": 68.16,
+    "w": 11.99,
+    "h": 15.26
+   }
+  ]
+ },
+ "20": {
+  "src": "img/shot-20.png",
+  "step": "D",
+  "caption": "The System tab shows which CPU core each task runs on; here all tasks share CPU 3.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "System tab",
+    "x": 12.87,
+    "y": 19.74,
+    "w": 4.55,
+    "h": 2.37
+   },
+   {
+    "label": "All tasks on CPU 3",
+    "x": 9.31,
+    "y": 72.89,
+    "w": 86.34,
+    "h": 17.11
+   }
+  ]
+ },
+ "21": {
+  "src": "img/shot-21.png",
+  "step": "D",
+  "caption": "Put the XTS task on its own isolated core and the PLC/NC tasks on another.",
+  "w": 1010,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Standard tasks on CPU 2",
+    "x": 9.41,
+    "y": 55.0,
+    "w": 86.24,
+    "h": 16.84
+   },
+   {
+    "label": "XTS task alone on CPU 3",
+    "x": 9.41,
+    "y": 73.16,
+    "w": 86.24,
+    "h": 16.84
+   }
+  ]
+ },
+ "22": {
+  "src": "img/shot-22.png",
+  "step": "D",
+  "caption": "On the last page click Next to write the configuration into the project.",
+  "w": 1009,
+  "h": 759,
+  "highlights": [
+   {
+    "label": "Click Next to apply",
+    "x": 96.13,
+    "y": 94.86,
+    "w": 2.97,
+    "h": 3.69
+   }
+  ]
+ },
+ "23": {
+  "src": "img/shot-23.png",
+  "step": "D",
+  "caption": "If only the PC-configuration warning remains, answer Yes to continue.",
+  "w": 1009,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "Yes, continue",
+    "x": 43.81,
+    "y": 59.74,
+    "w": 7.43,
+    "h": 3.03
+   }
+  ]
+ },
+ "24": {
+  "src": "img/shot-24.png",
+  "step": "D",
+  "caption": "The configurator creates the processing unit, part with 6 modules, track, 4 movers and a parameter set.",
+  "w": 488,
+  "h": 652,
+  "highlights": [
+   {
+    "label": "Part 1 with 6 modules",
+    "x": 12.3,
+    "y": 13.04,
+    "w": 59.43,
+    "h": 37.58
+   },
+   {
+    "label": "Track 1 and Movers 1-4",
+    "x": 12.3,
+    "y": 50.61,
+    "w": 28.69,
+    "h": 14.26
+   },
+   {
+    "label": "XTS Parameter Set 1",
+    "x": 11.27,
+    "y": 65.18,
+    "w": 50.2,
+    "h": 20.25
+   }
+  ]
+ },
+ "25": {
+  "src": "img/shot-25.png",
+  "step": "F",
+  "caption": "Each mover gets an NC axis (Mover Axis 1-4) linked to its mover controller.",
+  "w": 469,
+  "h": 749,
+  "highlights": [
+   {
+    "label": "Mover Axis 1 and controller",
+    "x": 13.86,
+    "y": 62.75,
+    "w": 41.58,
+    "h": 17.76
+   },
+   {
+    "label": "Mover Axis 2-4",
+    "x": 13.86,
+    "y": 80.51,
+    "w": 28.78,
+    "h": 7.61
+   }
+  ]
+ },
+ "26": {
+  "src": "img/shot-26.png",
+  "step": "B",
+  "caption": "Choose Target System: select the XTS IPC, or use Search (Ethernet) to add a route first.",
+  "w": 451,
+  "h": 378,
+  "highlights": [
+   {
+    "label": "Search (Ethernet)",
+    "x": 74.06,
+    "y": 30.95,
+    "w": 22.84,
+    "h": 5.82
+   },
+   {
+    "label": "OK",
+    "x": 74.06,
+    "y": 10.58,
+    "w": 22.84,
+    "h": 5.56
+   },
+   {
+    "label": "Edit Routes",
+    "x": 78.27,
+    "y": 90.74,
+    "w": 18.63,
+    "h": 5.56
+   }
+  ]
+ },
+ "27": {
+  "src": "img/shot-27.png",
+  "step": "I",
+  "caption": "A faulty mover or weak 48 V supply shows as repeated velocity following errors and power-threshold errors.",
+  "w": 1338,
+  "h": 643,
+  "highlights": [
+   {
+    "label": "Velocity following error",
+    "x": 7.47,
+    "y": 10.42,
+    "w": 76.61,
+    "h": 2.8
+   },
+   {
+    "label": "Power threshold exceeded",
+    "x": 7.47,
+    "y": 44.63,
+    "w": 44.84,
+    "h": 2.8
+   },
+   {
+    "label": "Module drive error",
+    "x": 7.47,
+    "y": 50.86,
+    "w": 53.81,
+    "h": 2.8
+   }
+  ]
+ },
+ "28": {
+  "src": "img/shot-28.png",
+  "step": "E",
+  "caption": "Online, the Movers page shows a green check for every detected mover; Mover1 Magnet-Plate is set here.",
+  "w": 1008,
+  "h": 760,
+  "highlights": [
+   {
+    "label": "All 4 movers detected",
+    "x": 3.97,
+    "y": 25.66,
+    "w": 32.24,
+    "h": 14.21
+   },
+   {
+    "label": "Mover1 Magnet-Plate",
+    "x": 3.97,
+    "y": 80.66,
+    "w": 13.89,
+    "h": 2.37
+   }
+  ]
+ },
+ "29": {
+  "src": "img/shot-29.png",
+  "step": "E",
+  "caption": "ID Detection Mode is set on the Processing Units page of the configurator.",
+  "w": 1008,
+  "h": 758,
+  "highlights": [
+   {
+    "label": "ID Detection Mode",
+    "x": 28.17,
+    "y": 53.96,
+    "w": 14.88,
+    "h": 3.03
+   }
+  ]
+ },
+ "30": {
+  "src": "img/shot-30.png",
+  "step": "E",
+  "caption": "Choose Mover1 when one mover carries the special Mover 1 magnet plate; otherwise keep Standard.",
+  "w": 664,
+  "h": 410,
+  "highlights": [
+   {
+    "label": "Standard / Mover1 options",
+    "x": 33.89,
+    "y": 67.07,
+    "w": 22.59,
+    "h": 15.85
+   }
+  ]
+ },
+ "31": {
+  "src": "img/shot-31.png",
+  "step": "I",
+  "caption": "This error means movers were enabled before Mover 1 ID detection finished, or Mover1 mode is set without a Mover 1 plate.",
+  "w": 1400,
+  "h": 347,
+  "highlights": [
+   {
+    "label": "Enable before Mover 1 detection",
+    "x": 6.9,
+    "y": 17.22,
+    "w": 67.84,
+    "h": 7.59
+   }
+  ]
+ },
+ "32": {
+  "src": "img/shot-32.png",
+  "step": "E",
+  "caption": "On each mover's Online Parameter tab, IsMover1 shows whether that mover carries the Mover 1 plate.",
+  "w": 1400,
+  "h": 739,
+  "highlights": [
+   {
+    "label": "Mover 1 object",
+    "x": 5.63,
+    "y": 62.67,
+    "w": 19.15,
+    "h": 2.27
+   },
+   {
+    "label": "Online Parameter tab",
+    "x": 39.15,
+    "y": 3.87,
+    "w": 6.41,
+    "h": 2.53
+   },
+   {
+    "label": "IsMover1",
+    "x": 28.38,
+    "y": 76.0,
+    "w": 69.23,
+    "h": 2.8
+   }
+  ]
+ },
+ "33": {
+  "src": "img/shot-33.png",
+  "step": "E",
+  "caption": "The processing unit's Online Parameter tab shows mover detection and Mover ID detection state.",
+  "w": 1176,
+  "h": 525,
+  "highlights": [
+   {
+    "label": "4 of 4 movers detected",
+    "x": 1.87,
+    "y": 29.52,
+    "w": 83.67,
+    "h": 25.14
+   },
+   {
+    "label": "MoverIdDetectionState",
+    "x": 1.87,
+    "y": 59.05,
+    "w": 83.67,
+    "h": 4.19
+   }
+  ]
+ },
+ "34": {
+  "src": "img/shot-34.png",
+  "step": "I",
+  "caption": "'XTS Processing Unit 1 is invalid' means the PLC called the XTS utility before its Init had finished.",
+  "w": 700,
+  "h": 451,
+  "highlights": [
+   {
+    "label": "Processing Unit invalid",
+    "x": 2.86,
+    "y": 1.11,
+    "w": 94.29,
+    "h": 3.77
+   }
+  ]
+ },
+ "35": {
+  "src": "img/shot-35.png",
+  "step": "I",
+  "caption": "'Identifier not defined' for the XTS environment block means the Tc3_XTS_Utility library reference or spelling is wrong.",
+  "w": 1400,
+  "h": 129,
+  "highlights": [
+   {
+    "label": "Identifier not defined",
+    "x": 5.54,
+    "y": 44.67,
+    "w": 15.38,
+    "h": 10.67
+   }
+  ]
+ },
+ "41": {
+  "src": "img/shot-41.png",
+  "step": "I",
+  "caption": "After updating the HMI packages, fix tsconfig.json (module option, remove alwaysStrict) before building.",
+  "w": 1400,
+  "h": 128,
+  "highlights": [
+   {
+    "label": "tsconfig.json errors",
+    "x": 5.77,
+    "y": 40.0,
+    "w": 55.58,
+    "h": 21.71
+   }
+  ]
+ },
+ "42": {
+  "src": "img/shot-42.png",
+  "step": "I",
+  "caption": "If NuGet cannot finish uninstalling an HMI package, click Restart and let Visual Studio finish the update.",
+  "w": 1400,
+  "h": 88,
+  "highlights": [
+   {
+    "label": "Restart",
+    "x": 94.79,
+    "y": 28.87,
+    "w": 3.71,
+    "h": 19.59
+   }
+  ]
+ },
+ "43": {
+  "src": "img/shot-43.png",
+  "step": "I",
+  "caption": "'Access to the path is denied' after an HMI update: clear the read-only flag on the HMI project's bin folder, then rebuild.",
+  "w": 1400,
+  "h": 222,
+  "highlights": [
+   {
+    "label": "Access denied in bin folder",
+    "x": 44.3,
+    "y": 23.33,
+    "w": 48.52,
+    "h": 6.0
+   }
+  ]
+ },
+ "45": {
+  "src": "img/shot-45.png",
+  "step": "H",
+  "caption": "After Refresh mapping, TcHMI renames changed data types; confirm with OK.",
+  "w": 435,
+  "h": 375,
+  "highlights": [
+   {
+    "label": "OK",
+    "x": 79.77,
+    "y": 33.87,
+    "w": 17.24,
+    "h": 6.13
+   },
+   {
+    "label": "Renamed datatype",
+    "x": 2.99,
+    "y": 44.0,
+    "w": 94.25,
+    "h": 4.53
+   }
+  ]
+ }
+}

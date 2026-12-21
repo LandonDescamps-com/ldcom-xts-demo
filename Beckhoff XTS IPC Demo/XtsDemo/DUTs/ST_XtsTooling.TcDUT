@@ -1,0 +1,28 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="ST_XtsTooling" Id="{69e05758-de7f-48e9-a53c-a23d396639a1}">
+    <Declaration><![CDATA[// One tooling (what is mounted on all four movers), configured on the HMI configuration page.
+TYPE ST_XtsTooling :
+STRUCT
+	sName				: STRING(40);
+	sModel				: STRING(20);		// 3D model key: paddle, ballholder, eggweb (eggrig: older rig)
+	lrMaxVelocity		: LREAL;			// mm/s
+	lrMaxAcceleration	: LREAL;			// mm/s²
+	bAllowRandom		: BOOL;				// mode Random allowed
+	bAllowSpeed			: BOOL;				// mode Speed Followers allowed
+	bAllowForce			: BOOL;				// mode Force Followers allowed
+	bClamps				: BOOL;				// opens for loading and clamps the object (pair modes)
+	lrClampOffset		: LREAL;			// mm, centre distance of two movers whose clamping faces (cup rims) touch;
+											// clamp spacing = lrClampOffset + object size (cups: see lrCupOpening)
+	lrMinSpacing		: LREAL;			// mm, closest centre distance the tooling allows (from the drawings)
+	// cup tooling, from the drawings (not on the HMI). 0 = flat clamping faces, fixed on the mover.
+	lrCupOpening		: LREAL;			// mm, inner diameter of the cup's rim: a ball sinks into each cup until it sits
+											// on the rim (or on the cup's bottom), and the clamp spacing is that much less
+	lrCupDepth			: LREAL;			// mm, rim to the bottom of the cup (0 = no bottom)
+	lrGuideArm			: LREAL;			// mm, mast to the guide disc that rides the rail and turns the cups in the
+											// curves (0 = the clamping faces do not turn)
+END_STRUCT
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

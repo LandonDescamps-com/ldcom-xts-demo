@@ -1,0 +1,488 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="FB_XtsCurveCam" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e01}" SpecialFunc="None">
+    <Declaration><![CDATA[// Curve cam of one clamped pair. The tooling's clamping points sit near the rail line, outside the line the movers
+// are driven on, so with a fixed spacing they move apart on the curves (up to about 40 mm for the ball holder).
+// Clamping points: lrLever behind the leader centre and ahead of the follower centre. Fixed tooling (guide arm 0):
+// along each mover's direction of travel. Tooling that turns on the mover (ball holder: crossbar on a mast, guide
+// disc on an arm riding the rail): along the line from the mast to where the guide disc is on the rail.
+// The cam keeps their distance: its table holds the leader-to-follower spacing for every TRACK_STEP of leader
+// position (GVL_XtsTrack geometry), and the follower runs on NC external setpoint generation:
+// follower setpoint = leader setpoint one NC cycle ahead - spacing, with velocity and acceleration from the
+// table's slope and curvature (Catmull-Rom interpolation of the smoothed table).
+// Build (any task, pair at standstill): sets the clamping-point distance from the spacing now; the table is
+// computed in the next cycles. Engage / Disengage at standstill. Call the block every cycle of the 2 ms task that
+// runs just before the NC SAF task, with the same cycle time (PRG_XtsCurve).
+//	aCam[1].Init(axLeader := GVL_Motion.aMover[1], axFollower := GVL_Motion.aMover[2]);	// once
+//	aCam[1]();																			// every cycle (2 ms task)
+FUNCTION_BLOCK FB_XtsCurveCam
+VAR_OUTPUT
+	bReady				: BOOL;		// table built for the last Build
+	bEngaged			: BOOL;		// the follower runs on the cam
+	bBusy				: BOOL;		// building, engaging or disengaging
+	bError				: BOOL;
+	nErrorId			: UDINT;	// NC error of enable / disable, or CAM_ERROR_SPACING
+	lrGap				: LREAL;	// mm, clamping-point distance the cam keeps
+	lrSpacing			: LREAL;	// mm, leader to follower, commanded now
+	lrSlope				: LREAL;	// mm/mm, change of the spacing per mm of leader travel
+END_VAR
+VAR
+	refLeader			: REFERENCE TO AXIS_REF;
+	refFollower			: REFERENCE TO AXIS_REF;
+	bInitialized		: BOOL;
+	aSpacing			: ARRAY[0..GVL_XtsTrack.TRACK_POINTS - 1] OF LREAL;	// mm, at leader position i * TRACK_STEP
+	aSmooth				: ARRAY[0..GVL_XtsTrack.TRACK_POINTS - 1] OF LREAL;
+	lrLever				: LREAL;	// mm, clamping point ahead of the follower / behind the leader centre
+	lrArm				: LREAL;	// mm, mast to the guide disc that turns the tooling (0 = fixed on the mover)
+	bArmsApart			: BOOL;		// the guide arms point away from the gap (middle gap of a train), not into it
+	lrMinSpacing		: LREAL;	// mm, guard: the cam never commands less
+	lrBuildLeader		: LREAL;	// mm, leader position at Build
+	lrBuildSpacing		: LREAL;	// mm, spacing at Build
+	nBuildIndex			: INT := GVL_XtsTrack.TRACK_POINTS;	// next point to build (TRACK_POINTS = idle)
+	nStep				: INT;		// 0 off, 10 enabling, 20 engaged, 30 disabling
+	bEngageRequest		: BOOL;
+	bDisengageRequest	: BOOL;
+	fbEnable			: MC_ExtSetPointGenEnable;
+	fbDisable			: MC_ExtSetPointGenDisable;
+	lrDt				: LREAL;	// s, cycle of the calling task
+	lrLeadPos			: LREAL;
+	lrLeadVel			: LREAL;
+	lrLeadAcc			: LREAL;
+	lrCurve				: LREAL;	// 1/mm, change of the slope per mm of leader travel
+	lrFollowPos			: LREAL;
+	lrFollowVel			: LREAL;
+	lrFollowAcc			: LREAL;
+	nDirection			: DINT;
+	nFeedResult			: BOOL;		// MC_ExtSetPointGenFeed result
+	nIndex				: INT;
+	nPass				: INT;
+	lrShift				: LREAL;
+	lrLapOffset			: LREAL;	// mm, whole laps between the leader's and the follower's position count
+	lrLastFollowPos		: LREAL;	// mm, last external setpoint fed
+	bFedOnce			: BOOL;		// lrLastFollowPos is valid
+END_VAR
+VAR CONSTANT
+	TRACK_LENGTH		: LREAL := 1500.0;	// mm
+	BUILD_PER_CYCLE		: INT := 25;		// table points computed per call
+	SMOOTH_PASSES		: INT := 3;			// 3-point moving average over the table (removes mesh noise)
+	CAM_ERROR_SPACING	: UDINT := 16#C0DE0001;	// the table asked for less than the minimum spacing
+	MAX_SETPOINT_STEP	: LREAL := 10.0;	// mm per cycle: a larger jump of the fed setpoint is an error
+	CAM_ERROR_STEP		: UDINT := 16#C0DE0002;	// the fed setpoint would have jumped more than MAX_SETPOINT_STEP
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bInitialized OR NOT __ISVALIDREF(refLeader) OR NOT __ISVALIDREF(refFollower) THEN
+	RETURN;
+END_IF
+lrDt := UDINT_TO_LREAL(_TaskInfo[GETCURTASKINDEXEX()].CycleTime) * 1.0E-7;		// 100 ns units
+
+// ---- build the table (not while engaged): BUILD_PER_CYCLE points per call, then smooth it
+IF nStep = 0 AND nBuildIndex < GVL_XtsTrack.TRACK_POINTS THEN
+	FOR nIndex := nBuildIndex TO MIN(nBuildIndex + BUILD_PER_CYCLE, GVL_XtsTrack.TRACK_POINTS) - 1 DO
+		aSpacing[nIndex] := SolveSpacing(lrLeaderPos := INT_TO_LREAL(nIndex) * GVL_XtsTrack.TRACK_STEP, lrGapWanted := lrGap,
+			lrGuess := lrBuildSpacing);
+	END_FOR
+	nBuildIndex := MIN(nBuildIndex + BUILD_PER_CYCLE, GVL_XtsTrack.TRACK_POINTS);
+	IF nBuildIndex >= GVL_XtsTrack.TRACK_POINTS THEN
+		FOR nPass := 1 TO SMOOTH_PASSES DO
+			FOR nIndex := 0 TO GVL_XtsTrack.TRACK_POINTS - 1 DO
+				aSmooth[nIndex] := (Table(nIndex - 1) + 2.0 * Table(nIndex) + Table(nIndex + 1)) / 4.0;
+			END_FOR
+			aSpacing := aSmooth;
+		END_FOR
+		// smoothing must not move the pair at Build: shift the table so it gives the spacing at Build there
+		Interpolate(lrLeaderPos := lrBuildLeader);
+		lrShift := lrBuildSpacing - lrSpacing;
+		FOR nIndex := 0 TO GVL_XtsTrack.TRACK_POINTS - 1 DO
+			aSpacing[nIndex] := aSpacing[nIndex] + lrShift;
+		END_FOR
+		bReady := TRUE;
+	END_IF
+END_IF
+
+// ---- engage / disengage: external setpoint generation of the follower
+CASE nStep OF
+0:
+	bDisengageRequest := FALSE;
+	IF bEngageRequest THEN
+		bEngageRequest := FALSE;
+		IF bReady AND NOT bError THEN
+			nStep := 10;
+		END_IF
+	END_IF
+10:	// enabling at standstill; the first external setpoints are fed while it enables
+	Feed();
+	fbEnable(Axis := refFollower, Execute := TRUE, Position := lrFollowPos, PositionType := E_PositionType.POSITIONTYPE_ABSOLUTE);
+	IF fbEnable.Done THEN
+		fbEnable(Axis := refFollower, Execute := FALSE);
+		nStep := 20;
+	ELSIF fbEnable.Error THEN
+		bError		:= TRUE;
+		nErrorId	:= fbEnable.ErrorID;
+		fbEnable(Axis := refFollower, Execute := FALSE);
+		nStep		:= 0;
+	END_IF
+20:	// engaged: the follower follows the leader on the cam
+	Feed();
+	IF bDisengageRequest THEN
+		bDisengageRequest := FALSE;
+		nStep := 30;
+	END_IF
+30:	// disabling (at standstill): back to the NC's own setpoint generation
+	Feed();
+	fbDisable(Axis := refFollower, Execute := TRUE);
+	IF fbDisable.Done OR fbDisable.Error THEN
+		IF fbDisable.Error THEN
+			bError		:= TRUE;
+			nErrorId	:= fbDisable.ErrorID;
+		END_IF
+		fbDisable(Axis := refFollower, Execute := FALSE);
+		nStep := 0;
+	END_IF
+END_CASE
+bEngaged	:= nStep = 20;
+bBusy		:= nStep = 10 OR nStep = 30 OR nBuildIndex < GVL_XtsTrack.TRACK_POINTS;
+]]></ST>
+    </Implementation>
+    <Method Name="Build" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e03}">
+      <Declaration><![CDATA[// Starts building the table for the pair as it stands now (not engaged, at standstill): the clamping-point
+// distance now is the one the cam keeps. bReady when done. FALSE while engaged or busy.
+METHOD Build : BOOL
+VAR_INPUT
+	lrToolLever		: LREAL;	// mm, clamping point ahead of the follower centre / behind the leader centre
+	lrToolMinSpacing: LREAL;	// mm, the cam never commands less (tooling minimum spacing)
+	lrToolGuideArm	: LREAL;	// mm, mast to the guide disc that turns the tooling (0 = fixed on the mover)
+	bGuidesApart	: BOOL;		// the guide arms point away from the gap (middle gap of a train)
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF nStep <> 0 OR nBuildIndex < GVL_XtsTrack.TRACK_POINTS THEN
+	RETURN;
+END_IF
+bReady				:= FALSE;
+bError				:= FALSE;
+nErrorId			:= 0;
+lrLever				:= MAX(0.0, lrToolLever);
+lrArm				:= MAX(0.0, lrToolGuideArm);
+bArmsApart			:= bGuidesApart;
+lrMinSpacing		:= lrToolMinSpacing;
+lrBuildLeader		:= ModuloPosition(refLeader.NcToPlc.SetPos);
+// the axes count positions without wrapping: the spacing is taken modulo the track, the whole laps between the
+// leader's and the follower's count are kept for the follower's setpoints
+lrBuildSpacing		:= ModuloPosition(refLeader.NcToPlc.SetPos - refFollower.NcToPlc.SetPos);
+lrLapOffset			:= (refLeader.NcToPlc.SetPos - refFollower.NcToPlc.SetPos) - lrBuildSpacing;
+bFedOnce			:= FALSE;
+lrGap				:= ClampGap(lrLeaderPos := lrBuildLeader, lrSpacingNow := lrBuildSpacing);
+nBuildIndex			:= 0;		// last: the 2 ms task starts building now
+Build				:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ClampGap" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e0c}">
+      <Declaration><![CDATA[// Distance of the clamping points: lrLever behind the leader centre and lrLever ahead of the follower centre, on
+// the rail line (GVL_XtsTrack). Fixed tooling (lrArm = 0): along each mover's direction of travel. Tooling that
+// turns on its mast (lrArm > 0): along the line from the mast to its guide disc, which rides the rail lrArm away
+// (leader: behind it, follower: ahead of it; bArmsApart: the other way round). The disc is taken lrArm along the
+// rail instead of lrArm in a straight line: 0.3 mm on the tightest curve.
+METHOD PRIVATE ClampGap : LREAL
+VAR_INPUT
+	lrLeaderPos		: LREAL;
+	lrSpacingNow	: LREAL;
+END_VAR
+VAR
+	lrLx, lrLz, lrLtx, lrLtz	: LREAL;
+	lrFx, lrFz, lrFtx, lrFtz	: LREAL;
+	lrDx, lrDz					: LREAL;
+	lrGx, lrGz					: LREAL;	// guide disc on the rail
+	lrSide						: LREAL;	// 1 = arms into the gap, -1 = away from it
+	lrLength					: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RailPose(lrPosition := lrLeaderPos, lrX => lrLx, lrZ => lrLz, lrTx => lrLtx, lrTz => lrLtz);
+RailPose(lrPosition := lrLeaderPos - lrSpacingNow, lrX => lrFx, lrZ => lrFz, lrTx => lrFtx, lrTz => lrFtz);
+IF lrArm > 0.0 THEN
+	// the crossbar's direction replaces the direction of travel (both point forward)
+	lrSide := SEL(bArmsApart, 1.0, -1.0);
+	RailPoint(lrPosition := lrLeaderPos - lrSide * lrArm, lrX => lrGx, lrZ => lrGz);
+	lrLength := SQRT((lrLx - lrGx) * (lrLx - lrGx) + (lrLz - lrGz) * (lrLz - lrGz));
+	IF lrLength > 0.001 THEN
+		lrLtx := lrSide * (lrLx - lrGx) / lrLength;
+		lrLtz := lrSide * (lrLz - lrGz) / lrLength;
+	END_IF
+	RailPoint(lrPosition := lrLeaderPos - lrSpacingNow + lrSide * lrArm, lrX => lrGx, lrZ => lrGz);
+	lrLength := SQRT((lrGx - lrFx) * (lrGx - lrFx) + (lrGz - lrFz) * (lrGz - lrFz));
+	IF lrLength > 0.001 THEN
+		lrFtx := lrSide * (lrGx - lrFx) / lrLength;
+		lrFtz := lrSide * (lrGz - lrFz) / lrLength;
+	END_IF
+END_IF
+lrDx := (lrLx - lrLtx * lrLever) - (lrFx + lrFtx * lrLever);
+lrDz := (lrLz - lrLtz * lrLever) - (lrFz + lrFtz * lrLever);
+ClampGap := SQRT(lrDx * lrDx + lrDz * lrDz);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Disengage" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e05}">
+      <Declaration><![CDATA[// Back to the NC's own setpoint generation (pair at standstill). NOT bEngaged AND NOT bBusy when done.
+METHOD Disengage
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bEngageRequest		:= FALSE;
+bDisengageRequest	:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Engage" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e04}">
+      <Declaration><![CDATA[// The follower runs on the cam (table built, pair at standstill). bEngaged when done.
+METHOD Engage
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bEngageRequest := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Feed" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e08}">
+      <Declaration><![CDATA[// Feeds the follower's external setpoint for this NC cycle. The leader's setpoints in NcToPlc are from the
+// last NC cycle: they are taken one cycle (lrDt) ahead.
+METHOD PRIVATE Feed
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrLeadVel	:= refLeader.NcToPlc.SetVelo;
+lrLeadAcc	:= refLeader.NcToPlc.SetAcc;
+lrLeadPos	:= refLeader.NcToPlc.SetPos + lrLeadVel * lrDt + 0.5 * lrLeadAcc * lrDt * lrDt;
+lrLeadVel	:= lrLeadVel + lrLeadAcc * lrDt;
+Interpolate(lrLeaderPos := ModuloPosition(lrLeadPos));
+IF lrSpacing < lrMinSpacing AND NOT bError THEN
+	bError		:= TRUE;
+	nErrorId	:= CAM_ERROR_SPACING;
+END_IF
+lrFollowPos	:= lrLeadPos - MAX(lrSpacing, lrMinSpacing) - lrLapOffset;
+IF bFedOnce AND ABS(lrFollowPos - lrLastFollowPos) > MAX_SETPOINT_STEP THEN
+	IF NOT bError THEN
+		bError		:= TRUE;
+		nErrorId	:= CAM_ERROR_STEP;
+	END_IF
+	lrFollowPos	:= lrLastFollowPos;		// hold: the pair error stops the leader
+END_IF
+lrLastFollowPos	:= lrFollowPos;
+bFedOnce		:= TRUE;
+lrFollowVel	:= lrLeadVel * (1.0 - lrSlope);
+lrFollowAcc	:= lrLeadAcc * (1.0 - lrSlope) - lrLeadVel * lrLeadVel * lrCurve;
+IF lrFollowVel > 0.001 THEN
+	nDirection := 1;
+ELSIF lrFollowVel < -0.001 THEN
+	nDirection := -1;
+ELSE
+	nDirection := 0;
+END_IF
+nFeedResult := MC_ExtSetPointGenFeed(Position := lrFollowPos, Velocity := lrFollowVel, Acceleration := lrFollowAcc,
+	Direction := nDirection, Axis := refFollower);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Init" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e02}">
+      <Declaration><![CDATA[// Once, before the first call: the pair's leader (in front) and follower (behind it).
+METHOD Init
+VAR_IN_OUT
+	axLeader	: AXIS_REF;
+	axFollower	: AXIS_REF;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[refLeader	REF= axLeader;
+refFollower	REF= axFollower;
+bInitialized	:= TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Interpolate" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e09}">
+      <Declaration><![CDATA[// Table at a leader position (0 .. TRACK_LENGTH): lrSpacing, lrSlope (per mm), lrCurve (per mm²);
+// Catmull-Rom spline through the points (closed track).
+METHOD PRIVATE Interpolate
+VAR_INPUT
+	lrLeaderPos	: LREAL;
+END_VAR
+VAR
+	lrU			: LREAL;
+	nI			: INT;
+	lrT			: LREAL;
+	p0, p1, p2, p3	: LREAL;
+	lrA, lrB, lrC	: LREAL;		// cubic terms
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrU	:= lrLeaderPos / GVL_XtsTrack.TRACK_STEP;
+nI	:= DINT_TO_INT(TRUNC(lrU));
+lrT	:= lrU - INT_TO_LREAL(nI);
+p0	:= Table(nI - 1);
+p1	:= Table(nI);
+p2	:= Table(nI + 1);
+p3	:= Table(nI + 2);
+lrA	:= -p0 + p2;
+lrB	:= 2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3;
+lrC	:= -p0 + 3.0 * p1 - 3.0 * p2 + p3;
+lrSpacing	:= 0.5 * (2.0 * p1 + lrA * lrT + lrB * lrT * lrT + lrC * lrT * lrT * lrT);
+lrSlope		:= 0.5 * (lrA + 2.0 * lrB * lrT + 3.0 * lrC * lrT * lrT) / GVL_XtsTrack.TRACK_STEP;
+lrCurve		:= 0.5 * (2.0 * lrB + 6.0 * lrC * lrT) / (GVL_XtsTrack.TRACK_STEP * GVL_XtsTrack.TRACK_STEP);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ModuloPosition" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e0f}">
+      <Declaration><![CDATA[// A position folded onto the closed track (0 .. TRACK_LENGTH).
+METHOD ModuloPosition : LREAL
+VAR_INPUT
+	lrPosition	: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ModuloPosition := lrPosition - TRACK_LENGTH * DINT_TO_LREAL(TRUNC(lrPosition / TRACK_LENGTH));
+IF ModuloPosition < 0 THEN
+	ModuloPosition := ModuloPosition + TRACK_LENGTH;
+END_IF
+IF ModuloPosition >= TRACK_LENGTH THEN
+	ModuloPosition := 0.0;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RailPoint" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e0e}">
+      <Declaration><![CDATA[// Point on the rail line at an XTS position (linear between the GVL_XtsTrack points, wrapped).
+METHOD PRIVATE RailPoint
+VAR_INPUT
+	lrPosition	: LREAL;
+END_VAR
+VAR_OUTPUT
+	lrX			: LREAL;
+	lrZ			: LREAL;
+END_VAR
+VAR
+	lrU			: LREAL;
+	nA			: INT;
+	nB			: INT;
+	lrT			: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrU	:= ModuloPosition(lrPosition) / GVL_XtsTrack.TRACK_STEP;
+nA	:= DINT_TO_INT(TRUNC(lrU));
+lrT	:= lrU - INT_TO_LREAL(nA);
+nA	:= nA MOD GVL_XtsTrack.TRACK_POINTS;
+nB	:= (nA + 1) MOD GVL_XtsTrack.TRACK_POINTS;
+lrX	:= GVL_XtsTrack.RAIL_X[nA] + (GVL_XtsTrack.RAIL_X[nB] - GVL_XtsTrack.RAIL_X[nA]) * lrT;
+lrZ	:= GVL_XtsTrack.RAIL_Z[nA] + (GVL_XtsTrack.RAIL_Z[nB] - GVL_XtsTrack.RAIL_Z[nA]) * lrT;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="RailPose" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e0d}">
+      <Declaration><![CDATA[// Point on the rail line and the unit direction of travel at an XTS position (any value, wrapped).
+METHOD PRIVATE RailPose
+VAR_INPUT
+	lrPosition	: LREAL;
+END_VAR
+VAR_OUTPUT
+	lrX			: LREAL;
+	lrZ			: LREAL;
+	lrTx		: LREAL;
+	lrTz		: LREAL;
+END_VAR
+VAR
+	lrAx, lrAz, lrBx, lrBz	: LREAL;
+	lrLength	: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[RailPoint(lrPosition := lrPosition, lrX => lrX, lrZ => lrZ);
+RailPoint(lrPosition := lrPosition - 2.0, lrX => lrAx, lrZ => lrAz);
+RailPoint(lrPosition := lrPosition + 2.0, lrX => lrBx, lrZ => lrBz);
+lrLength := SQRT((lrBx - lrAx) * (lrBx - lrAx) + (lrBz - lrAz) * (lrBz - lrAz));
+IF lrLength > 0.001 THEN
+	lrTx := (lrBx - lrAx) / lrLength;
+	lrTz := (lrBz - lrAz) / lrLength;
+ELSE
+	lrTx := 1.0;
+	lrTz := 0.0;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Reset" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e06}">
+      <Declaration><![CDATA[// Clears an error; an engaged cam is disengaged.
+METHOD Reset
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[bError		:= FALSE;
+nErrorId	:= 0;
+IF nStep = 20 THEN
+	bDisengageRequest := TRUE;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SolveSpacing" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e0b}">
+      <Declaration><![CDATA[// Spacing at which the clamping points are lrGapWanted apart, leader at lrLeaderPos (Newton steps).
+METHOD PRIVATE SolveSpacing : LREAL
+VAR_INPUT
+	lrLeaderPos		: LREAL;
+	lrGapWanted		: LREAL;
+	lrGuess			: LREAL;
+END_VAR
+VAR
+	nIter			: INT;
+	lrD				: LREAL;
+	lrG				: LREAL;
+	lrDg			: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrD := lrGuess;
+FOR nIter := 1 TO 8 DO
+	lrG := ClampGap(lrLeaderPos := lrLeaderPos, lrSpacingNow := lrD);
+	IF ABS(lrG - lrGapWanted) < 0.002 THEN
+		EXIT;
+	END_IF
+	lrDg := (ClampGap(lrLeaderPos := lrLeaderPos, lrSpacingNow := lrD + 0.05) - lrG) / 0.05;
+	IF lrDg < 0.2 THEN
+		EXIT;		// no usable slope: keep the last value
+	END_IF
+	lrD := LIMIT(1.0, lrD - (lrG - lrGapWanted) / lrDg, TRACK_LENGTH / 2.0);
+END_FOR
+SolveSpacing := lrD;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="SpacingFor" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e07}">
+      <Declaration><![CDATA[// Spacing that gives the clamping points the distance they have at lrStraightSpacing on a straight, with the
+// leader at lrLeaderPos (e.g. the closing target of a pair that stands in a curve). Pure geometry: any task.
+METHOD SpacingFor : LREAL
+VAR_INPUT
+	lrLeaderPos			: LREAL;	// mm
+	lrStraightSpacing	: LREAL;	// mm
+	lrToolLever			: LREAL;	// mm, clamping point ahead of / behind the mover centre
+	lrToolGuideArm		: LREAL;	// mm, mast to the guide disc that turns the tooling (0 = fixed on the mover)
+	bGuidesApart		: BOOL;		// the guide arms point away from the gap (middle gap of a train)
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrLever		:= MAX(0.0, lrToolLever);		// same tooling as the table
+lrArm		:= MAX(0.0, lrToolGuideArm);
+bArmsApart	:= bGuidesApart;
+SpacingFor := SolveSpacing(lrLeaderPos := lrLeaderPos, lrGapWanted := lrStraightSpacing - 2.0 * lrLever,
+	lrGuess := lrStraightSpacing);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="Table" Id="{8c3f2a71-5d4e-4b6a-9e1f-2a7c5b3d9e0a}">
+      <Declaration><![CDATA[// Table point with the index wrapped round the closed track.
+METHOD PRIVATE Table : LREAL
+VAR_INPUT
+	nAt		: INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[Table := aSpacing[((nAt MOD GVL_XtsTrack.TRACK_POINTS) + GVL_XtsTrack.TRACK_POINTS) MOD GVL_XtsTrack.TRACK_POINTS];
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

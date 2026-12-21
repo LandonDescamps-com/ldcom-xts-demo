@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{ae58e4b7-fe14-480d-8b86-79f25f09e14d}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	tonFast		: TON;		// lamp blink clocks
+	tonSlow		: TON;
+	bFast		: BOOL;		// 4 Hz
+	bSlow		: BOOL;		// 1 Hz
+	fbCoreLoad	: FB_CoreLoad;	// CPU load for the HMI
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[// XTS demo: Mover 1 detection at start-up, then the demo modes (Random, Speed Followers, Force Followers, Free Jog)
+PRG_XtsMoverId();
+PRG_XtsDemo();
+
+// CPU load for the HMI (TwinCAT cores and Windows)
+fbCoreLoad();
+GVL_Xts.stHmi.aCoreIsTwinCAT	:= fbCoreLoad.aIsTwinCAT;
+GVL_Xts.stHmi.aCoreLoad			:= fbCoreLoad.aLoad;
+GVL_Xts.stHmi.nWindowsLoad		:= fbCoreLoad.nWindowsLoad;
+GVL_Xts.stHmi.bWindowsLoadValid	:= fbCoreLoad.bWindowsValid;
+
+// optional Go / Stop push buttons (GVL_IO.bButtonsFitted): each lamp blinks slowly, and fast while its button is pressed
+tonFast(IN := NOT tonFast.Q, PT := T#125MS);
+IF tonFast.Q THEN
+	bFast := NOT bFast;
+END_IF
+tonSlow(IN := NOT tonSlow.Q, PT := T#500MS);
+IF tonSlow.Q THEN
+	bSlow := NOT bSlow;
+END_IF
+GVL_IO.bGoLamp	:= GVL_IO.bButtonsFitted AND SEL(GVL_IO.bGoButton, bSlow, bFast);
+GVL_IO.bStopLamp	:= GVL_IO.bButtonsFitted AND SEL(GVL_IO.bStopButton, bSlow, bFast);
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

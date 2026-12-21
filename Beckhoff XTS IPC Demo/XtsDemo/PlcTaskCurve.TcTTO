@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <Task Name="PlcTaskCurve" Id="{bd526d30-1cc4-4d73-84a3-526b7a91b932}">
+    <!--CycleTime in micro seconds.-->
+    <CycleTime>2000</CycleTime>
+    <Priority>3</Priority>
+    <PouCall>
+      <Name>PRG_XtsCurve</Name>
+    </PouCall>
+    <TaskFBGuid>{7bfcac50-0cdf-4b08-852b-7167f4b7488d}</TaskFBGuid>
+    <Fb_init>{5ef45b1f-4cba-488d-85ab-d25930a63a79}</Fb_init>
+    <Fb_exit>{ead1e9fc-1da8-4f30-8c9a-ff0c915e6e21}</Fb_exit>
+    <CycleUpdate>{d448323d-faae-42b0-8bef-e4d09fa4a923}</CycleUpdate>
+    <PostCycleUpdate>{fe2e38a9-d287-4a8e-b00e-4fabc629ff52}</PostCycleUpdate>
+  </Task>
+</TcPlcObject>

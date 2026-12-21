@@ -1,0 +1,20 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <DUT Name="E_XtsMoverIdState" Id="{d3fa8477-ffed-42df-8027-2d23ae399186}">
+    <Declaration><![CDATA[// Steps of PRG_XtsMoverId (Mover 1 ID detection at start-up).
+{attribute 'qualified_only'}
+TYPE E_XtsMoverIdState :
+(
+	Init         	:= 0,	// initialize the XTS environment
+	InitCheck    	:= 5,	// check the initialization
+	WaitPositions	:= 10,	// wait until every mover has a valid position
+	Trigger      	:= 20,	// trigger the Mover 1 detection
+	WaitResult   	:= 30,	// wait for the result
+	RetryDelay   	:= 35,	// short delay, then try again
+	Done         	:= 40,	// Mover 1 detected: movement allowed
+	Fault        	:= 90 	// no movement until bRetry
+) INT;
+END_TYPE
+]]></Declaration>
+  </DUT>
+</TcPlcObject>

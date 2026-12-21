@@ -1,0 +1,1048 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="PRG_XtsDemo" Id="{713d6d7b-21db-45e5-92e7-add6b1e47bd5}" SpecialFunc="None">
+    <Declaration><![CDATA[// XTS demo: the modes (E_XtsMode) as one step sequence (E_XtsDemoState). Go starts, Stop ends.
+// Random: pairs 1+2 and 3+4 drive forward to random places at random speeds.
+// No collisions without TF5410: every move goes forward only, and at most up to the other pair's rear mover
+// minus MIN_GAP; the other pair also only moves forward, so the space ahead only grows while a move runs.
+// bForceFollowPair12 (switch online): force follow for pair 1+2, applied while the pair stands still.
+// eMode (choose while stopped): Random; SpeedFollowers = ring: all four equally spaced, geared to Mover 1,
+// running at the ring speed (live from the HMI slider); ForceFollowers = pairs with force follow;
+// FreeJog = ring spaced and geared as in SpeedFollowers, Mover 1 moved to the HMI jog dial's angle.
+// Gaps and objects (pair modes): gap 1 = Movers 1-2 (stConfig.nObject), gap 2 = Movers 3-4 (nObject34), gap 3 =
+// Movers 2-3 (nObject23). Each gap has its own object: clamp spacing = tooling clamp offset + object size (cups:
+// less what the ball sinks into them and a light squeeze, see ClampSpacing), never below the tooling's minimum
+// spacing (a smaller object cannot start), and its own clamping force.
+// Train: with an object in gap 3 the four movers run as one train, Mover 1 in front: Mover 2 follows 1, 3 follows
+// 2 (fbLink23) and 4 follows 3. Only Mover 1 gets moves. A train needs one XTS parameter set per mover
+// (GVL_Xts.PARAMETER_SET_OID), so that each closing mover has its own force limit.
+// Load: every mover drives to its own start point from wherever it stands (PlanPark): two pairs each centred on
+// a straight (PARK_CENTRE_12 / _34), a train centred on PARK_CENTRE_12; one mover at a time, the shorter way
+// round for the four together, never closer to a neighbour than the tooling's minimum spacing. The gaps stand
+// open (clamp spacing + LOAD_OPENING) and wait for the objects.
+// Clamp: the gaps close one after the other, each follower forward onto its object under that object's clamping
+// force (the force limit of that mover). Two pairs: the lower force first (with one shared parameter set the limit
+// then only rises). Train: front to back. After each gap the limit is released again: the mover then holds where it
+// stopped with its full force, so a neighbour closing with more force cannot push it into its own object.
+// Go: the followers are coupled (curve cam or 1:1 gearing) and the mode starts.
+PROGRAM PRG_XtsDemo
+VAR
+	eMode				: E_XtsMode := E_XtsMode.Random;	// selected mode; taken over when Go starts; set from the HMI
+	eActiveMode			: E_XtsMode := E_XtsMode.Random;	// the mode that runs (or ran last)
+	fbRing				: FB_XtsRing;
+	bForceFollowPair12	: BOOL;		// switch: Mover 2 takes Mover 1's force (pair 1+2)
+	fbPair12			: FB_XtsMoverPair;
+	fbPair34			: FB_XtsMoverPair;
+	fbLink23			: FB_XtsMoverPair;	// train: Mover 3 follows Mover 2 (both powered and moved by the pairs)
+	bInitDone			: BOOL;
+	eState				: E_XtsDemoState;	// step of the sequence
+	rtGo				: R_TRIG;
+	bStopPressed		: BOOL;		// hardwired Stop (normally closed) or virtual Stop from the HMI
+	bForceFollow12		: BOOL;		// force follow wanted for pair 1+2 / 3+4
+	bForceFollow34		: BOOL;
+	nStatusMover		: INT;
+	nToolingActive		: INT;		// tooling in use (fixed while running)
+	aObjectActive		: ARRAY[1..3] OF INT;	// object of gap 1 (Movers 1-2), 2 (3-4), 3 (2-3) in use (fixed while running)
+	bTrain				: BOOL;		// gap 3 holds an object: the four movers run as one train (fixed while running)
+	bOwnParameterSets	: BOOL;		// every mover has its own XTS parameter set (own force limit)
+	bLeaderDriven34		: BOOL;		// train, after parking: Mover 3 is moved by the link, not by pair 3+4
+	lrSpeedLimit		: LREAL := 500.0;	// mm/s, lowest of tooling and the pairs' objects (ring modes)
+	lrTrainSpeedLimit	: LREAL := 500.0;	// mm/s, lowest of tooling and all three objects
+	lrRandomMax			: LREAL := 1500.0;	// mm/s, fastest random move (configuration)
+	lrRingLimit			: LREAL := 500.0;	// mm/s, Speed Followers: lower of lrSpeedLimit and the configured ring speed
+	lrJogLimit			: LREAL := 500.0;	// mm/s, Free Jog: lower of lrSpeedLimit and the configured jog speed
+	lrParkVelocity		: LREAL := 400.0;	// mm/s, movers driving to their start points (configuration)
+	lrCloseVelocity		: LREAL := 50.0;	// mm/s, followers closing on the objects (configuration)
+	lrRingNoObject		: LREAL;			// mm/s, ring / jog speed without the objects' limits (tooling and mode only)
+	bObjectLimitsSpeed	: BOOL;				// ring modes: a selected object is what limits the speed (HMI warning)
+	aPairSpeedLimit		: ARRAY[1..3] OF LREAL := [500.0, 500.0, 500.0];	// mm/s, lower of tooling and the gap's object
+	nGap				: INT;
+	lrAccelLimit		: LREAL := 2000.0;	// mm/s², of the tooling
+	bModeAllowed		: BOOL;
+	tonDwell12			: TON;
+	tonDwell34			: TON;
+	tDwell12			: TIME := T#1S;
+	tDwell34			: TIME := T#1S;
+	nRandomSeed			: UDINT := 2463534242;
+	aForceLimit			: ARRAY[1..4] OF FB_XtsForceLimit;	// force limit of each mover's XTS parameter set
+	bLimitBusy			: BOOL;		// a force limit is being written
+	bLimitActive		: BOOL;		// a force limit is on
+	bLimitError			: BOOL;
+	nLimitErrorId		: UDINT;
+	nLimitMover			: INT;
+	aClampSpacing		: ARRAY[1..3] OF LREAL;	// mm, leader to follower of each gap when clamped (0 = no clamp); fixed while running
+	aClampForce			: ARRAY[1..3] OF LREAL;	// N, force limit while the gap closes (0 = no limit); fixed while running
+	aObjectSize			: ARRAY[1..3] OF LREAL;	// mm, of the gap's object (0 = not clamped)
+	aClampTooSmall		: ARRAY[1..3] OF BOOL;	// the gap's object is smaller than the tooling's minimum spacing allows
+	bClampTooSmall		: BOOL;		// an object is too small
+	bNoRoom				: BOOL;		// a mover could not get to its place: not enough room on the track
+	aCloseOrder			: ARRAY[1..3] OF INT;	// gaps in closing order
+	nCloseCount			: INT;		// gaps to close (2 pairs: 2, train: 3)
+	nCloseIndex			: INT;		// position in aCloseOrder; above nCloseCount = all closed
+	nCloseGap			: INT;		// gap closing now
+	bCloseStarted		: BOOL;
+	bCloseSpaced		: BOOL;
+	bAnyError			: BOOL;		// a fault of any motion block (Go resets it)
+	bParkPlanned		: BOOL;		// start points planned for this Load (PlanPark)
+	aParkTarget			: ARRAY[1..4] OF LREAL;	// mm, start point of each mover in PARK_CHAIN order (unwrapped)
+	aParkLift			: ARRAY[1..4] OF LREAL;	// mm, whole laps added to each mover's position so the four are in track order
+	aParkPos			: ARRAY[1..4] OF LREAL;	// mm, positions in PARK_CHAIN order (unwrapped)
+	lrParkGap			: LREAL;	// mm, closest two movers may come while parking
+	nParkChain			: INT;		// PARK_CHAIN index of the mover moving now (0 = none)
+	nChain				: INT;
+	bParkAllDone		: BOOL;
+	bParkStarted		: BOOL;
+	lrParkLeft			: LREAL;	// mm, a mover's way to its start point (> 0 forward)
+	lrParkMove			: LREAL;	// mm, the part of it there is room for now
+	bCurveCams			: BOOL := TRUE;	// switch online: clamped gaps run on the curve cams (PRG_XtsCurve)
+	bCamTaskRunning		: BOOL;		// PRG_XtsCurve runs (its 2 ms task exists); else the followers gear 1:1
+	nCamCycleSeen		: UDINT;
+	lrCamLever			: LREAL;	// mm, tooling clamping point ahead of / behind the mover centre (clamp offset / 2)
+	lrCamArm			: LREAL;	// mm, mast to the guide disc that turns the tooling in the curves (0 = fixed tooling)
+	nTool				: INT;
+	bToolingBlocksMode	: BOOL;		// the selected mode is not allowed by the tooling's settings
+	bRingActive			: BOOL;		// the active mode uses the ring (Speed Followers, Free Jog)
+	lrRingVelocity		: LREAL;	// mm/s, ring speed commanded (Speed Followers)
+	lrJogBase			: LREAL;	// mm, Mover 1's position at angle 0 of the current lap (Free Jog)
+	lrJogTarget			: LREAL;	// mm, Free Jog target of Mover 1
+	lrJogCommanded		: LREAL;	// mm, last target sent
+END_VAR
+VAR CONSTANT
+	MIN_GAP				: LREAL := 150.0;	// mm, leader to the other pair's rear mover (movers are 55 mm long)
+	MIN_MOVE			: LREAL := 40.0;	// mm, shortest move
+	MIN_VELOCITY		: LREAL := 200.0;	// mm/s
+	MAX_VELOCITY		: LREAL := 1500.0;	// mm/s, default of stConfig.lrRandomMaxVelocity
+	AXIS_MAX_VELOCITY	: LREAL := 4000.0;	// mm/s, maximum of the mover axes: no speed setting goes above it
+	ACCELERATION		: LREAL := 5000.0;	// mm/s²
+	MIN_DWELL_MS		: LREAL := 400.0;
+	MAX_DWELL_MS		: LREAL := 2500.0;
+	RING_VELOCITY		: LREAL := 2000.0;	// mm/s, default of stConfig.lrRingMaxVelocity (the tooling / object limit applies)
+	RING_ACCELERATION	: LREAL := 2000.0;	// mm/s²
+	LOAD_OPENING		: LREAL := 25.0;	// mm, extra spacing while loading
+	SPACE_VELOCITY		: LREAL := 200.0;	// mm/s, opening for loading
+	CLOSE_VELOCITY		: LREAL := 50.0;	// mm/s, default of stConfig.lrCloseVelocity
+	SPACE_ACCELERATION	: LREAL := 2000.0;	// mm/s²
+	MIN_CLAMP_SPACING	: LREAL := 60.0;	// mm (movers are 55 mm long)
+	MAX_CLAMP_SPACING	: LREAL := 400.0;	// mm
+	CLAMP_SQUEEZE		: LREAL := 0.08;	// cup tooling: the clamp spacing is this part of the object's size less than at first touch
+	// ball holder from the drawings, for a configuration saved before the cup geometry was part of it
+	BALLHOLDER_OFFSET	: LREAL := 82.9;	// mm, cup rims 42.5 mm behind + 40.4 mm ahead of the mast
+	BALLHOLDER_OPENING	: LREAL := 32.0;	// mm, inner diameter of the cup's rim
+	BALLHOLDER_DEPTH	: LREAL := 4.6;		// mm, rim to the bottom of the cup
+	BALLHOLDER_ARM		: LREAL := 60.0;	// mm, mast to the guide disc
+	JOG_VELOCITY		: LREAL := 2000.0;	// mm/s, default of stConfig.lrJogMaxVelocity (the tooling / object speed limit applies)
+	CAM_MIN_SPACING		: LREAL := 57.0;	// mm, the curve cams never command less (movers are 55 mm long)
+	GAP_FOLLOWER		: ARRAY[1..3] OF INT := [2, 4, 3];	// the mover that closes each gap (its force limit applies)
+	PARK_CENTRE_12		: LREAL := 900.0;	// mm, centre of the opened pair 1+2 (or of the train) at Load: front straight (about 775 .. 1000)
+	PARK_CENTRE_34		: LREAL := 127.0;	// mm, centre of the opened pair 3+4 at Load: feed straight (about 25 .. 250)
+	PARK_TOLERANCE		: LREAL := 1.0;		// mm, closer than this counts as in place
+	PARK_CHAIN			: ARRAY[1..4] OF INT := [2, 1, 4, 3];	// movers in track order, going forward
+	PARK_VELOCITY		: LREAL := 400.0;	// mm/s, default of stConfig.lrParkVelocity
+	PARK_SPACING_EMPTY	: LREAL := 150.0;	// mm, start spacing of a gap that has nothing to load
+	PARK_CLEARANCE		: LREAL := 5.0;		// mm, kept on top of the tooling's minimum spacing while parking
+	TRACK_LENGTH		: LREAL := 1500.0;	// mm
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF NOT bInitDone THEN
+	fbPair12.Init(axLeader := GVL_Motion.aMover[1], axFollower := GVL_Motion.aMover[2], sName := 'Pair 1+2',
+		nLeaderControllerOid := GVL_Xts.MOVER_CONTROLLER_OID[1], nFollowerControllerOid := GVL_Xts.MOVER_CONTROLLER_OID[2]);
+	fbPair34.Init(axLeader := GVL_Motion.aMover[3], axFollower := GVL_Motion.aMover[4], sName := 'Pair 3+4',
+		nLeaderControllerOid := GVL_Xts.MOVER_CONTROLLER_OID[3], nFollowerControllerOid := GVL_Xts.MOVER_CONTROLLER_OID[4]);
+	fbRing.Init(axMover1 := GVL_Motion.aMover[1], axMover2 := GVL_Motion.aMover[2],
+		axMover3 := GVL_Motion.aMover[3], axMover4 := GVL_Motion.aMover[4]);
+	bInitDone := TRUE;
+END_IF
+IF NOT fbLink23.bInitialized THEN		// also after an online change that added the block
+	fbLink23.Init(axLeader := GVL_Motion.aMover[2], axFollower := GVL_Motion.aMover[3], sName := 'Link 2+3',
+		nLeaderControllerOid := GVL_Xts.MOVER_CONTROLLER_OID[2], nFollowerControllerOid := GVL_Xts.MOVER_CONTROLLER_OID[3]);
+END_IF
+FOR nLimitMover := 1 TO 4 DO
+	IF aForceLimit[nLimitMover].nParameterSetOid <> GVL_Xts.PARAMETER_SET_OID[nLimitMover] THEN		// first cycle, or a new block
+		aForceLimit[nLimitMover].nParameterSetOid := GVL_Xts.PARAMETER_SET_OID[nLimitMover];
+		aForceLimit[nLimitMover].Apply(bEnable := FALSE, lrForce := 0.0);		// known state after a restart
+	END_IF
+END_FOR
+bOwnParameterSets := GVL_Xts.PARAMETER_SET_OID[1] <> GVL_Xts.PARAMETER_SET_OID[2]
+	AND GVL_Xts.PARAMETER_SET_OID[1] <> GVL_Xts.PARAMETER_SET_OID[3] AND GVL_Xts.PARAMETER_SET_OID[1] <> GVL_Xts.PARAMETER_SET_OID[4]
+	AND GVL_Xts.PARAMETER_SET_OID[2] <> GVL_Xts.PARAMETER_SET_OID[3] AND GVL_Xts.PARAMETER_SET_OID[2] <> GVL_Xts.PARAMETER_SET_OID[4]
+	AND GVL_Xts.PARAMETER_SET_OID[3] <> GVL_Xts.PARAMETER_SET_OID[4];
+// curve cams: the gaps use PRG_XtsCurve's cams; that task runs when its cycle counter moves
+fbPair12.UseCam(fbCam := PRG_XtsCurve.aCam[1]);
+fbPair34.UseCam(fbCam := PRG_XtsCurve.aCam[2]);
+fbLink23.UseCam(fbCam := PRG_XtsCurve.aCam[3]);
+bCamTaskRunning	:= PRG_XtsCurve.nCycleCount <> nCamCycleSeen;
+nCamCycleSeen	:= PRG_XtsCurve.nCycleCount;
+// only the blocks of the active mode drive the axes
+bRingActive := eActiveMode = E_XtsMode.SpeedFollowers OR eActiveMode = E_XtsMode.FreeJog;
+// train: once the movers stand at their start points, Mover 3 is closed and coupled by the link
+bLeaderDriven34 := bTrain AND eState <> E_XtsDemoState.Idle AND eState <> E_XtsDemoState.PairsEnabling
+	AND eState <> E_XtsDemoState.PairsPark AND eState <> E_XtsDemoState.PairsParking;
+IF bRingActive THEN
+	fbRing();
+ELSE
+	fbPair12();
+	fbPair34(bLeaderDriven := bLeaderDriven34);
+	IF bTrain OR fbLink23.bCoupled THEN
+		fbLink23(bLeaderDriven := TRUE, bExternalPower := TRUE);
+	END_IF
+END_IF
+bLimitBusy := FALSE; bLimitActive := FALSE; bLimitError := FALSE;
+FOR nLimitMover := 1 TO 4 DO
+	aForceLimit[nLimitMover]();
+	bLimitBusy		:= bLimitBusy OR aForceLimit[nLimitMover].bBusy;
+	bLimitActive	:= bLimitActive OR aForceLimit[nLimitMover].bActive;
+	IF aForceLimit[nLimitMover].bError AND NOT bLimitError THEN
+		bLimitError		:= TRUE;
+		nLimitErrorId	:= aForceLimit[nLimitMover].nErrorId;
+	END_IF
+END_FOR
+bAnyError := fbPair12.bError OR fbPair34.bError OR (bTrain AND fbLink23.bError) OR fbRing.bError OR bLimitError;
+
+// ---- HMI: mode request (taken over while stopped), virtual Go / Stop next to the hardwired buttons
+IF eState = E_XtsDemoState.Idle AND GVL_Xts.stHmi.nModeRequest >= 1 AND GVL_Xts.stHmi.nModeRequest <= 4 THEN
+	eMode := GVL_Xts.stHmi.nModeRequest;
+END_IF
+rtGo(CLK := (GVL_IO.bButtonsFitted AND GVL_IO.bGoButton) OR GVL_Xts.stHmi.bGo);
+bStopPressed := (GVL_IO.bButtonsFitted AND NOT GVL_IO.bStopButton) OR GVL_Xts.stHmi.bStop;	// hardwired Stop: NC
+GVL_Xts.stHmi.bGo	:= FALSE;		// momentary
+GVL_Xts.stHmi.bStop	:= FALSE;
+
+// ---- a ball holder saved without its cup geometry (older configuration): the geometry from the drawings. Its
+// clamp offset was a value fitted on the bench to cups fixed on the mover, not the distance of the cup rims.
+FOR nTool := 0 TO 2 DO
+	IF GVL_Xts.stConfig.aTooling[nTool].sModel = 'ballholder' AND GVL_Xts.stConfig.aTooling[nTool].lrCupOpening <= 0.0 THEN
+		GVL_Xts.stConfig.aTooling[nTool].lrClampOffset	:= BALLHOLDER_OFFSET;
+		GVL_Xts.stConfig.aTooling[nTool].lrCupOpening	:= BALLHOLDER_OPENING;
+		GVL_Xts.stConfig.aTooling[nTool].lrCupDepth		:= BALLHOLDER_DEPTH;
+		GVL_Xts.stConfig.aTooling[nTool].lrGuideArm		:= BALLHOLDER_ARM;
+	END_IF
+END_FOR
+
+// ---- tooling and objects: chosen while stopped, held while running
+IF eState = E_XtsDemoState.Idle THEN
+	nToolingActive		:= LIMIT(0, GVL_Xts.stConfig.nTooling, 2);
+	aObjectActive[1]	:= LIMIT(0, GVL_Xts.stConfig.nObject, 7);
+	aObjectActive[2]	:= LIMIT(0, GVL_Xts.stConfig.nObject34, 7);
+	aObjectActive[3]	:= LIMIT(0, GVL_Xts.stConfig.nObject23, 7);
+	// an object between Movers 2 and 3 (0 = off) makes the four movers one train, in the pair modes
+	bTrain := aObjectActive[3] <> 0 AND (eMode = E_XtsMode.Random OR eMode = E_XtsMode.ForceFollowers);
+	FOR nGap := 1 TO 3 DO
+		// clamp spacing from the tooling's geometry and the object's size (ClampSpacing); only a clamping tooling with
+		// an object that has a size
+		aObjectSize[nGap] := MAX(0.0, GVL_Xts.stConfig.aObject[aObjectActive[nGap]].lrSize);
+		IF GVL_Xts.stConfig.aTooling[nToolingActive].bClamps AND aObjectSize[nGap] > 0.0 AND (nGap < 3 OR bTrain) THEN
+			aClampSpacing[nGap]		:= ClampSpacing(lrObjectSize := aObjectSize[nGap]);
+			aClampTooSmall[nGap]	:= aClampSpacing[nGap]
+				< MAX(GVL_Xts.stConfig.aTooling[nToolingActive].lrMinSpacing, MIN_CLAMP_SPACING);
+			aClampSpacing[nGap]		:= MIN(aClampSpacing[nGap], MAX_CLAMP_SPACING);
+		ELSE
+			aClampSpacing[nGap]		:= 0.0;
+			aClampTooSmall[nGap]	:= FALSE;
+		END_IF
+		aClampForce[nGap] := MAX(0.0, GVL_Xts.stConfig.aObject[aObjectActive[nGap]].lrClampForce);
+	END_FOR
+ELSE
+	GVL_Xts.stConfig.nTooling	:= nToolingActive;
+	GVL_Xts.stConfig.nObject	:= aObjectActive[1];
+	GVL_Xts.stConfig.nObject34	:= aObjectActive[2];
+	GVL_Xts.stConfig.nObject23	:= aObjectActive[3];
+END_IF
+bClampTooSmall := aClampTooSmall[1] OR aClampTooSmall[2] OR aClampTooSmall[3];
+FOR nGap := 1 TO 3 DO
+	aPairSpeedLimit[nGap] := LIMIT(50.0, MIN(GVL_Xts.stConfig.aTooling[nToolingActive].lrMaxVelocity,
+		GVL_Xts.stConfig.aObject[aObjectActive[nGap]].lrMaxVelocity), AXIS_MAX_VELOCITY);
+END_FOR
+lrSpeedLimit		:= MIN(aPairSpeedLimit[1], aPairSpeedLimit[2]);		// ring modes: all four movers together
+lrTrainSpeedLimit	:= MIN(lrSpeedLimit, aPairSpeedLimit[3]);
+// speeds from the configuration page; a value that is not set yet (0 after a data type change) gets its default
+IF GVL_Xts.stConfig.lrRandomMaxVelocity <= 0.0 THEN
+	GVL_Xts.stConfig.lrRandomMaxVelocity := MAX_VELOCITY;
+END_IF
+IF GVL_Xts.stConfig.lrRingMaxVelocity <= 0.0 THEN
+	GVL_Xts.stConfig.lrRingMaxVelocity := RING_VELOCITY;
+END_IF
+IF GVL_Xts.stConfig.lrJogMaxVelocity <= 0.0 THEN
+	GVL_Xts.stConfig.lrJogMaxVelocity := JOG_VELOCITY;
+END_IF
+IF GVL_Xts.stConfig.lrParkVelocity <= 0.0 THEN
+	GVL_Xts.stConfig.lrParkVelocity := PARK_VELOCITY;
+END_IF
+IF GVL_Xts.stConfig.lrCloseVelocity <= 0.0 THEN
+	GVL_Xts.stConfig.lrCloseVelocity := CLOSE_VELOCITY;
+END_IF
+lrRandomMax		:= LIMIT(MIN_VELOCITY, GVL_Xts.stConfig.lrRandomMaxVelocity, AXIS_MAX_VELOCITY);
+lrRingLimit		:= MIN(lrSpeedLimit, LIMIT(50.0, GVL_Xts.stConfig.lrRingMaxVelocity, AXIS_MAX_VELOCITY));
+lrJogLimit		:= MIN(lrSpeedLimit, LIMIT(50.0, GVL_Xts.stConfig.lrJogMaxVelocity, AXIS_MAX_VELOCITY));
+lrParkVelocity	:= LIMIT(20.0, GVL_Xts.stConfig.lrParkVelocity, 2000.0);
+lrCloseVelocity	:= LIMIT(5.0, GVL_Xts.stConfig.lrCloseVelocity, 200.0);
+// ring modes: is it a selected object that holds the speed back (below the tooling's and the mode's own limit)?
+lrRingNoObject := MIN(LIMIT(50.0, GVL_Xts.stConfig.aTooling[nToolingActive].lrMaxVelocity, AXIS_MAX_VELOCITY),
+	LIMIT(50.0, SEL(eMode = E_XtsMode.FreeJog, GVL_Xts.stConfig.lrRingMaxVelocity, GVL_Xts.stConfig.lrJogMaxVelocity),
+		AXIS_MAX_VELOCITY));
+bObjectLimitsSpeed := (eMode = E_XtsMode.SpeedFollowers OR eMode = E_XtsMode.FreeJog) AND lrSpeedLimit < lrRingNoObject - 0.5;
+lrCamLever	:= GVL_Xts.stConfig.aTooling[nToolingActive].lrClampOffset / 2.0;
+lrCamArm	:= MAX(0.0, GVL_Xts.stConfig.aTooling[nToolingActive].lrGuideArm);
+lrAccelLimit := LIMIT(100.0, GVL_Xts.stConfig.aTooling[nToolingActive].lrMaxAcceleration, 20000.0);
+CASE eMode OF
+	E_XtsMode.SpeedFollowers, E_XtsMode.FreeJog:	bModeAllowed := GVL_Xts.stConfig.aTooling[nToolingActive].bAllowSpeed;
+	E_XtsMode.ForceFollowers:	bModeAllowed := GVL_Xts.stConfig.aTooling[nToolingActive].bAllowForce;
+ELSE
+	bModeAllowed := GVL_Xts.stConfig.aTooling[nToolingActive].bAllowRandom;
+END_CASE
+bToolingBlocksMode := NOT bModeAllowed;		// before the checks below (for the HMI halo)
+IF bClampTooSmall AND (eMode = E_XtsMode.Random OR eMode = E_XtsMode.ForceFollowers) THEN		// the pair modes would clamp an object the tooling cannot hold
+	bModeAllowed := FALSE;
+END_IF
+IF bTrain AND NOT bOwnParameterSets THEN		// a train closes each gap under its own mover's force limit
+	bModeAllowed := FALSE;
+END_IF
+
+CASE eState OF
+E_XtsDemoState.Idle:	// idle: Go resets a fault of the active mode, or starts the selected mode
+	IF rtGo.Q AND NOT bStopPressed AND PRG_XtsMoverId.bMoverIdValid AND (bModeAllowed OR bAnyError) THEN
+		bNoRoom := FALSE;
+		IF bRingActive AND fbRing.bError THEN
+			fbRing.Reset();
+		ELSIF NOT bRingActive AND (fbPair12.bError OR fbPair34.bError OR (bTrain AND fbLink23.bError)) THEN
+			fbPair12.Reset();
+			fbPair34.Reset();
+			fbLink23.Reset();
+		ELSIF bLimitError THEN
+			FOR nLimitMover := 1 TO 4 DO
+				IF aForceLimit[nLimitMover].bError THEN
+					aForceLimit[nLimitMover].Apply(bEnable := FALSE, lrForce := 0.0);
+				END_IF
+			END_FOR
+		ELSIF eMode = E_XtsMode.SpeedFollowers OR eMode = E_XtsMode.FreeJog THEN
+			eActiveMode := eMode;
+			fbRing.Enable();
+			eState := E_XtsDemoState.RingEnabling;
+		ELSE
+			eActiveMode := eMode;		// Random or ForceFollowers
+			fbPair12.Enable();
+			fbPair34.Enable();
+			eState := E_XtsDemoState.PairsEnabling;
+		END_IF
+	END_IF
+
+E_XtsDemoState.PairsEnabling:	// enabling; with something to clamp, or as a train, the movers go to their start points first
+	IF fbPair12.bEnabled AND fbPair34.bEnabled THEN
+		IF bTrain OR aClampSpacing[1] > 0.0 OR aClampSpacing[2] > 0.0 THEN
+			bParkPlanned	:= FALSE;
+			eState			:= E_XtsDemoState.PairsPark;
+		ELSE
+			CouplePairs();
+			eState := E_XtsDemoState.PairsCoupling;
+		END_IF
+	END_IF
+
+E_XtsDemoState.PairsPark:	// every mover to its own start point: plan once, then one mover at a time as far as it has room
+	IF NOT bParkPlanned THEN
+		bParkPlanned := PlanPark();
+		IF NOT bParkPlanned AND NOT bAnyError THEN
+			bNoRoom := TRUE;		// the movers are not in the order 1, 2, 3, 4 on the track
+		END_IF
+	ELSE
+		FOR nChain := 1 TO 4 DO
+			aParkPos[nChain] := GVL_Motion.aMover[PARK_CHAIN[nChain]].NcToPlc.ActPos + aParkLift[nChain];
+		END_FOR
+		nParkChain		:= 0;
+		bParkAllDone	:= TRUE;
+		FOR nChain := 1 TO 4 DO
+			lrParkLeft := aParkTarget[nChain] - aParkPos[nChain];
+			IF ABS(lrParkLeft) > PARK_TOLERANCE THEN
+				bParkAllDone := FALSE;
+				IF nParkChain = 0 THEN
+					// room to the neighbour ahead / behind (the track is closed: 4 is followed by 1 one lap on)
+					IF lrParkLeft > 0.0 THEN
+						lrParkMove := MIN(lrParkLeft, SEL(nChain = 4, aParkPos[MIN(nChain + 1, 4)],
+							aParkPos[1] + TRACK_LENGTH) - aParkPos[nChain] - lrParkGap);
+					ELSE
+						lrParkMove := -MIN(-lrParkLeft, aParkPos[nChain] - SEL(nChain = 1, aParkPos[MAX(nChain - 1, 1)],
+							aParkPos[4] - TRACK_LENGTH) - lrParkGap);
+					END_IF
+					IF (lrParkLeft > 0.0 AND lrParkMove > PARK_TOLERANCE / 2.0)
+						OR (lrParkLeft < 0.0 AND lrParkMove < -PARK_TOLERANCE / 2.0) THEN
+						CASE PARK_CHAIN[nChain] OF
+							1:	bParkStarted := fbPair12.MoveSingle(bFollower := FALSE, lrDistance := lrParkMove,
+									lrVelocity := lrParkVelocity, lrAcceleration := SPACE_ACCELERATION);
+							2:	bParkStarted := fbPair12.MoveSingle(bFollower := TRUE, lrDistance := lrParkMove,
+									lrVelocity := lrParkVelocity, lrAcceleration := SPACE_ACCELERATION);
+							3:	bParkStarted := fbPair34.MoveSingle(bFollower := FALSE, lrDistance := lrParkMove,
+									lrVelocity := lrParkVelocity, lrAcceleration := SPACE_ACCELERATION);
+							4:	bParkStarted := fbPair34.MoveSingle(bFollower := TRUE, lrDistance := lrParkMove,
+									lrVelocity := lrParkVelocity, lrAcceleration := SPACE_ACCELERATION);
+						END_CASE
+						IF bParkStarted THEN
+							nParkChain := nChain;
+						END_IF
+					END_IF
+				END_IF
+			END_IF
+		END_FOR
+		IF nParkChain <> 0 THEN
+			eState := E_XtsDemoState.PairsParking;
+		ELSIF bParkAllDone AND bTrain THEN
+			eState := E_XtsDemoState.PairsLoad;		// the start points of a train are already the open gaps
+		ELSIF bParkAllDone THEN
+			eState := E_XtsDemoState.PairsOpen12;
+		ELSIF NOT bAnyError THEN
+			bNoRoom := TRUE;		// no mover can move (should not happen: the plan keeps the order)
+		END_IF
+	END_IF
+
+E_XtsDemoState.PairsParking:	// a mover moving toward its start point; Park then checks again who moves next
+	IF (PARK_CHAIN[nParkChain] <= 2 AND fbPair12.bShifted) OR (PARK_CHAIN[nParkChain] >= 3 AND fbPair34.bShifted) THEN
+		eState := E_XtsDemoState.PairsPark;
+	END_IF
+
+E_XtsDemoState.PairsOpen12:	// opening pair 1+2 for loading (if it clamps): forward up to pair 3+4's rear mover, back down to its front mover
+	IF aClampSpacing[1] <= 0.0 THEN
+		eState := E_XtsDemoState.PairsOpen34;
+	ELSIF fbPair12.Space(lrTarget := aClampSpacing[1] + LOAD_OPENING,
+		lrRoomAhead := fbPair12.DistanceAheadTo(fbPair34.lrFollowerPosition) - MIN_GAP,
+		lrRoomBehind := fbPair12.ModuloPosition(fbPair12.lrFollowerPosition - fbPair34.lrLeaderPosition) - MIN_GAP,
+		lrVelocity := SPACE_VELOCITY, lrAcceleration := SPACE_ACCELERATION, bStopOnObject := FALSE) THEN
+		eState := E_XtsDemoState.PairsOpening12;
+	ELSIF NOT fbPair12.bError THEN
+		bNoRoom := TRUE;
+	END_IF
+
+E_XtsDemoState.PairsOpening12:	// pair 1+2 opening
+	IF fbPair12.bSpaced THEN
+		eState := E_XtsDemoState.PairsOpen34;
+	END_IF
+
+E_XtsDemoState.PairsOpen34:	// opening pair 3+4 for loading (if it clamps)
+	IF aClampSpacing[2] <= 0.0 THEN
+		eState := E_XtsDemoState.PairsLoad;
+	ELSIF fbPair34.Space(lrTarget := aClampSpacing[2] + LOAD_OPENING,
+		lrRoomAhead := fbPair34.DistanceAheadTo(fbPair12.lrFollowerPosition) - MIN_GAP,
+		lrRoomBehind := fbPair34.ModuloPosition(fbPair34.lrFollowerPosition - fbPair12.lrLeaderPosition) - MIN_GAP,
+		lrVelocity := SPACE_VELOCITY, lrAcceleration := SPACE_ACCELERATION, bStopOnObject := FALSE) THEN
+		eState := E_XtsDemoState.PairsOpening34;
+	ELSIF NOT fbPair34.bError THEN
+		bNoRoom := TRUE;
+	END_IF
+
+E_XtsDemoState.PairsOpening34:	// pair 3+4 opening
+	IF fbPair34.bSpaced THEN
+		eState := E_XtsDemoState.PairsLoad;
+	END_IF
+
+E_XtsDemoState.PairsLoad:	// waiting for the objects; Go closes the gaps one after the other
+	IF rtGo.Q AND NOT bStopPressed THEN
+		IF bTrain THEN
+			// train: front to back, so a mover that has clamped never moves again (each mover has its own force limit)
+			aCloseOrder[1] := 1;
+			aCloseOrder[2] := 3;
+			aCloseOrder[3] := 2;
+			nCloseCount := 3;
+		ELSE
+			// two pairs: the lower clamping force first (no force = no limit: last), for one shared parameter set
+			IF SEL(aClampForce[1] > 0.0, 1.0E9, aClampForce[1]) <= SEL(aClampForce[2] > 0.0, 1.0E9, aClampForce[2]) THEN
+				aCloseOrder[1] := 1;
+				aCloseOrder[2] := 2;
+			ELSE
+				aCloseOrder[1] := 2;
+				aCloseOrder[2] := 1;
+			END_IF
+			nCloseCount := 2;
+		END_IF
+		nCloseIndex	:= 1;
+		eState		:= E_XtsDemoState.PairsClose;
+	END_IF
+
+E_XtsDemoState.PairsClose:	// next gap: its mover's force limit to the clamping force (or off), then close it on its object;
+	// the follower goes forward only
+	IF nCloseIndex > nCloseCount THEN
+		eState := E_XtsDemoState.PairsClamped;
+	ELSE
+		nCloseGap	:= aCloseOrder[nCloseIndex];
+		nLimitMover	:= GAP_FOLLOWER[nCloseGap];
+		IF aClampSpacing[nCloseGap] <= 0.0 THEN
+			nCloseIndex := nCloseIndex + 1;		// this gap has nothing to clamp
+		ELSIF NOT bLimitBusy THEN
+			IF aClampForce[nCloseGap] > 0.0 AND NOT (aForceLimit[nLimitMover].bActive
+				AND aForceLimit[nLimitMover].lrActiveForce = aClampForce[nCloseGap]) THEN
+				aForceLimit[nLimitMover].Apply(bEnable := TRUE, lrForce := aClampForce[nCloseGap]);
+			ELSIF aClampForce[nCloseGap] <= 0.0 AND bLimitActive THEN
+				ReleaseLimits();
+			ELSE
+				CASE nCloseGap OF
+					1:	bCloseStarted := fbPair12.Space(lrTarget := ClampTarget(nGapIndex := 1, lrLeaderPos := fbPair12.lrLeaderPosition),
+							lrRoomAhead := 0.0, lrRoomBehind := 0.0,
+							lrVelocity := lrCloseVelocity, lrAcceleration := SPACE_ACCELERATION, bStopOnObject := TRUE);
+					2:	bCloseStarted := fbPair34.Space(lrTarget := ClampTarget(nGapIndex := 2, lrLeaderPos := fbPair34.lrLeaderPosition),
+							lrRoomAhead := 0.0, lrRoomBehind := 0.0,
+							lrVelocity := lrCloseVelocity, lrAcceleration := SPACE_ACCELERATION, bStopOnObject := TRUE);
+					3:	bCloseStarted := fbLink23.Space(lrTarget := ClampTarget(nGapIndex := 3, lrLeaderPos := fbLink23.lrLeaderPosition),
+							lrRoomAhead := 0.0, lrRoomBehind := 0.0,
+							lrVelocity := lrCloseVelocity, lrAcceleration := SPACE_ACCELERATION, bStopOnObject := TRUE);
+				END_CASE
+				IF bCloseStarted THEN
+					eState := E_XtsDemoState.PairsClosing;
+				ELSIF NOT bAnyError THEN
+					bNoRoom := TRUE;
+				END_IF
+			END_IF
+		END_IF
+	END_IF
+
+E_XtsDemoState.PairsClosing:	// one gap closing; then its force limit off again (the mover holds where it stopped), then the next gap
+	bCloseSpaced := (nCloseGap = 1 AND fbPair12.bSpaced) OR (nCloseGap = 2 AND fbPair34.bSpaced)
+		OR (nCloseGap = 3 AND fbLink23.bSpaced);
+	IF bCloseSpaced THEN
+		IF ReleaseLimits() THEN
+			nCloseIndex	:= nCloseIndex + 1;
+			eState		:= E_XtsDemoState.PairsClose;
+		END_IF
+	END_IF
+
+E_XtsDemoState.PairsClamped:	// clamped; Go couples the followers and starts the mode
+	IF rtGo.Q AND NOT bStopPressed THEN
+		eState := E_XtsDemoState.PairsForceLimitOff;
+	END_IF
+
+E_XtsDemoState.PairsForceLimitOff:	// every force limit off (they already are after closing), then coupling
+	IF ReleaseLimits() AND NOT bLimitError THEN
+		CouplePairs();
+		eState := E_XtsDemoState.PairsCoupling;
+	END_IF
+
+E_XtsDemoState.PairsCoupling:	// coupling
+	IF fbPair12.bCoupled AND fbPair34.bCoupled AND (NOT bTrain OR fbLink23.bCoupled) THEN
+		eState := E_XtsDemoState.PairsRunning;
+	END_IF
+
+E_XtsDemoState.PairsRunning:	// running; force follow (Force Followers, or the pair 1+2 switch) is applied while the movers stand still
+	bForceFollow12 := eActiveMode = E_XtsMode.ForceFollowers OR bForceFollowPair12;
+	bForceFollow34 := eActiveMode = E_XtsMode.ForceFollowers;
+	IF bForceFollow12 <> fbPair12.bForceFollowActive AND NOT fbPair12.bMoving AND NOT fbPair12.bForceFollowBusy THEN
+		fbPair12.SetForceFollow(bOn := bForceFollow12);
+	END_IF
+	IF bTrain THEN
+		// one train: each mover takes the force of the mover ahead of it; only Mover 1 gets moves
+		IF bForceFollow34 <> fbLink23.bForceFollowActive AND NOT fbPair12.bMoving AND NOT fbLink23.bForceFollowBusy THEN
+			fbLink23.SetForceFollow(bOn := bForceFollow34);
+		END_IF
+		IF bForceFollow34 <> fbPair34.bForceFollowActive AND NOT fbPair12.bMoving AND NOT fbPair34.bForceFollowBusy THEN
+			fbPair34.SetForceFollow(bOn := bForceFollow34);
+		END_IF
+		IF NOT fbLink23.bForceFollowBusy AND NOT fbPair34.bForceFollowBusy THEN
+			StepPair(fbPair := fbPair12, tonDwell := tonDwell12, tDwell := tDwell12,
+				lrRearOfOtherPair := fbPair34.lrFollowerPosition, lrPairSpeedLimit := lrTrainSpeedLimit);
+		END_IF
+	ELSE
+		IF bForceFollow34 <> fbPair34.bForceFollowActive AND NOT fbPair34.bMoving AND NOT fbPair34.bForceFollowBusy THEN
+			fbPair34.SetForceFollow(bOn := bForceFollow34);
+		END_IF
+		StepPair(fbPair := fbPair12, tonDwell := tonDwell12, tDwell := tDwell12,
+			lrRearOfOtherPair := fbPair34.lrFollowerPosition, lrPairSpeedLimit := aPairSpeedLimit[1]);
+		StepPair(fbPair := fbPair34, tonDwell := tonDwell34, tDwell := tDwell34,
+			lrRearOfOtherPair := fbPair12.lrFollowerPosition, lrPairSpeedLimit := aPairSpeedLimit[2]);
+	END_IF
+
+E_XtsDemoState.PairsHalting:	// halting
+	IF NOT fbPair12.bMoving AND NOT fbPair12.bHalting AND NOT fbPair34.bMoving AND NOT fbPair34.bHalting
+		AND NOT fbLink23.bMoving AND NOT fbLink23.bHalting THEN
+		IF fbPair12.bForceFollowActive THEN
+			fbPair12.SetForceFollow(bOn := FALSE);
+		END_IF
+		IF fbPair34.bForceFollowActive THEN
+			fbPair34.SetForceFollow(bOn := FALSE);
+		END_IF
+		IF fbLink23.bForceFollowActive THEN
+			fbLink23.SetForceFollow(bOn := FALSE);
+		END_IF
+		eState := E_XtsDemoState.PairsForceFollowOff;
+	END_IF
+
+E_XtsDemoState.PairsForceFollowOff:	// force follow off before the followers are released
+	IF NOT fbPair12.bForceFollowBusy AND NOT fbPair34.bForceFollowBusy AND NOT fbLink23.bForceFollowBusy THEN
+		fbPair12.Decouple();
+		fbPair34.Decouple();
+		IF fbLink23.bCoupled THEN
+			fbLink23.Decouple();
+		END_IF
+		eState := E_XtsDemoState.PairsDecoupling;
+	END_IF
+
+E_XtsDemoState.PairsDecoupling:	// decoupling, then the force limits off, then power off
+	IF NOT fbPair12.bCoupled AND NOT fbPair34.bCoupled AND NOT fbLink23.bCoupled THEN
+		eState := E_XtsDemoState.PairsReleaseForceLimit;
+	END_IF
+
+E_XtsDemoState.PairsReleaseForceLimit:	// force limits off, then power off
+	IF ReleaseLimits() OR bLimitError THEN
+		fbPair12.Disable();
+		fbPair34.Disable();
+		fbLink23.Disable();
+		eState := E_XtsDemoState.Idle;
+	END_IF
+
+E_XtsDemoState.RingEnabling:	// ring: enabling, then equal spacing (needs the order 1, 2, 3, 4)
+	IF fbRing.bEnabled AND fbRing.bOrderValid THEN
+		IF fbRing.Space() THEN
+			eState := E_XtsDemoState.RingSpacing;
+		END_IF
+	END_IF
+
+E_XtsDemoState.RingSpacing:	// ring: spacing
+	IF fbRing.bSpaced THEN
+		fbRing.Couple();
+		eState := E_XtsDemoState.RingGearing;
+	END_IF
+
+E_XtsDemoState.RingGearing:	// ring: gearing Movers 2..4 to Mover 1
+	IF fbRing.bCoupled THEN
+		IF eActiveMode = E_XtsMode.FreeJog THEN
+			// absolute jog: the dial angle is Mover 1's place on the track (0 deg = position 0); start where it stands
+			lrJogBase := fbRing.lrMover1Position - fbRing.ModuloPosition(fbRing.lrMover1Position);
+			GVL_Xts.stHmi.lrJogAngle := fbRing.ModuloPosition(fbRing.lrMover1Position) * 360.0 / TRACK_LENGTH;
+			lrJogCommanded := fbRing.lrMover1Position;
+			eState := E_XtsDemoState.RingJogging;
+		ELSE
+			GVL_Xts.stHmi.lrSpeedRequest := lrRingLimit;		// the HMI slider starts at the speed limit
+			lrRingVelocity := lrRingLimit;
+			fbRing.Run(lrVelocity := lrRingLimit, lrAcceleration := MIN(RING_ACCELERATION, lrAccelLimit));
+			eState := E_XtsDemoState.RingRunning;
+		END_IF
+	END_IF
+
+E_XtsDemoState.RingRunning:	// ring: running; the HMI slider changes the speed live (0 pauses the ring)
+	IF ABS(LIMIT(0.0, GVL_Xts.stHmi.lrSpeedRequest, lrRingLimit) - lrRingVelocity) > 1.0 THEN
+		IF fbRing.SetVelocity(lrVelocity := LIMIT(0.0, GVL_Xts.stHmi.lrSpeedRequest, lrRingLimit),
+			lrAcceleration := MIN(RING_ACCELERATION, lrAccelLimit)) THEN
+			lrRingVelocity := LIMIT(0.0, GVL_Xts.stHmi.lrSpeedRequest, lrRingLimit);
+		END_IF
+	END_IF
+
+E_XtsDemoState.RingJogging:	// Free Jog: Mover 1 follows the HMI jog dial (absolute angle around the track)
+	lrJogTarget := lrJogBase + GVL_Xts.stHmi.lrJogAngle * TRACK_LENGTH / 360.0;
+	IF ABS(lrJogTarget - lrJogCommanded) > 0.2 THEN
+		IF fbRing.JogTo(lrPosition := lrJogTarget, lrVelocity := lrJogLimit,
+			lrAcceleration := lrAccelLimit) THEN
+			lrJogCommanded := lrJogTarget;
+		END_IF
+	END_IF
+
+E_XtsDemoState.RingHalting:	// ring: halting
+	IF NOT fbRing.bHalting THEN
+		fbRing.Decouple();
+		eState := E_XtsDemoState.RingReleasing;
+	END_IF
+
+E_XtsDemoState.RingReleasing:	// ring: releasing the gearing, then power off
+	IF NOT fbRing.bCoupled THEN
+		fbRing.Disable();
+		eState := E_XtsDemoState.Idle;
+	END_IF
+END_CASE
+
+// Stop button or a fault: halt from any active state. A train stops through Mover 1 (the others follow it); hard
+// when a mover further back fell behind.
+IF eState >= E_XtsDemoState.PairsEnabling AND eState <= E_XtsDemoState.PairsRunning AND (bStopPressed OR fbPair12.bError OR fbPair34.bError
+	OR (bTrain AND fbLink23.bError) OR NOT PRG_XtsMoverId.bMoverIdValid OR bNoRoom OR bLimitError) THEN
+	fbPair12.Halt(bQuick := bTrain AND (fbLink23.bLagStop OR fbPair34.bLagStop));
+	fbPair34.Halt(bQuick := FALSE);
+	IF bTrain THEN
+		fbLink23.Halt(bQuick := FALSE);
+	END_IF
+	eState := E_XtsDemoState.PairsHalting;
+END_IF
+IF eState >= E_XtsDemoState.RingEnabling AND eState <= E_XtsDemoState.RingJogging AND (bStopPressed OR fbRing.bError OR NOT PRG_XtsMoverId.bMoverIdValid
+	OR (eState = E_XtsDemoState.RingEnabling AND fbRing.bEnabled AND NOT fbRing.bOrderValid)) THEN
+	fbRing.Halt();
+	eState := E_XtsDemoState.RingHalting;
+END_IF
+
+// ---- status for the HMI
+GVL_Xts.stHmi.nMode			:= eMode;
+GVL_Xts.stHmi.nActiveMode	:= eActiveMode;
+GVL_Xts.stHmi.nState			:= eState;
+GVL_Xts.stHmi.bRunning		:= eState <> E_XtsDemoState.Idle;
+GVL_Xts.stHmi.bSpeedSlider	:= eState = E_XtsDemoState.RingRunning;
+GVL_Xts.stHmi.lrSpeedActual	:= SEL(eState = E_XtsDemoState.RingRunning, 0.0, lrRingVelocity);
+GVL_Xts.stHmi.bJogDial		:= eState = E_XtsDemoState.RingJogging;
+GVL_Xts.stHmi.lrJogAngleActual	:= (fbRing.lrMover1Position - lrJogBase) * 360.0 / TRACK_LENGTH;
+GVL_Xts.stHmi.bMoverIdValid	:= PRG_XtsMoverId.bMoverIdValid;
+GVL_Xts.stHmi.sXtsStatus		:= PRG_XtsMoverId.sStatus;
+IF bRingActive THEN
+	GVL_Xts.stHmi.bError		:= fbRing.bError;
+	GVL_Xts.stHmi.nErrorId	:= fbRing.nErrorId;
+ELSE
+	GVL_Xts.stHmi.bError		:= fbPair12.bError OR fbPair34.bError OR (bTrain AND fbLink23.bError) OR bLimitError;
+	IF fbPair12.bError THEN
+		GVL_Xts.stHmi.nErrorId := fbPair12.nErrorId;
+	ELSIF bLimitError THEN
+		GVL_Xts.stHmi.nErrorId := nLimitErrorId;
+	ELSIF bTrain AND fbLink23.bError THEN
+		GVL_Xts.stHmi.nErrorId := fbLink23.nErrorId;
+	ELSE
+		GVL_Xts.stHmi.nErrorId := fbPair34.nErrorId;
+	END_IF
+END_IF
+GVL_Xts.stHmi.bReady := (eState = E_XtsDemoState.Idle AND PRG_XtsMoverId.bMoverIdValid AND (bModeAllowed OR bAnyError)
+	OR eState = E_XtsDemoState.PairsLoad OR eState = E_XtsDemoState.PairsClamped)
+	AND NOT bStopPressed;
+// GO button: what the next press does; grey while it does nothing
+IF eState = E_XtsDemoState.Idle AND bAnyError THEN
+	GVL_Xts.stHmi.sGoLabel := 'Reset';
+	GVL_Xts.stHmi.nGoColor := 1;
+ELSIF eState = E_XtsDemoState.Idle AND (eMode = E_XtsMode.Random OR eMode = E_XtsMode.ForceFollowers)
+	AND (bTrain OR aClampSpacing[1] > 0.0 OR aClampSpacing[2] > 0.0) THEN
+	GVL_Xts.stHmi.sGoLabel := 'Load';
+	GVL_Xts.stHmi.nGoColor := 2;
+ELSIF eState = E_XtsDemoState.PairsLoad THEN
+	GVL_Xts.stHmi.sGoLabel := 'Clamp';
+	GVL_Xts.stHmi.nGoColor := 3;
+ELSE
+	GVL_Xts.stHmi.sGoLabel := 'Go';
+	GVL_Xts.stHmi.nGoColor := 4;
+END_IF
+IF NOT GVL_Xts.stHmi.bReady THEN
+	GVL_Xts.stHmi.nGoColor := 0;
+END_IF
+GVL_Xts.stHmi.bModeAllowed	:= bModeAllowed;
+GVL_Xts.stHmi.bToolingBlocksMode	:= bToolingBlocksMode;
+GVL_Xts.stHmi.bObjectTooSmall	:= aClampTooSmall[1] AND (eMode = E_XtsMode.Random OR eMode = E_XtsMode.ForceFollowers);
+GVL_Xts.stHmi.bObject34TooSmall	:= aClampTooSmall[2] AND (eMode = E_XtsMode.Random OR eMode = E_XtsMode.ForceFollowers);
+GVL_Xts.stHmi.bObject23TooSmall	:= aClampTooSmall[3] AND bTrain;
+GVL_Xts.stHmi.bTrain			:= bTrain;
+GVL_Xts.stHmi.bTrainNeedsSets	:= bTrain AND NOT bOwnParameterSets;
+GVL_Xts.stHmi.sTooling		:= GVL_Xts.stConfig.aTooling[nToolingActive].sName;
+GVL_Xts.stHmi.sToolingModel	:= GVL_Xts.stConfig.aTooling[nToolingActive].sModel;
+GVL_Xts.stHmi.bObjectLimitsSpeed := bObjectLimitsSpeed;
+IF aPairSpeedLimit[1] <= aPairSpeedLimit[2] THEN		// the slower of the two pairs' objects
+	GVL_Xts.stHmi.sSpeedLimitObject := GVL_Xts.stConfig.aObject[aObjectActive[1]].sName;
+ELSE
+	GVL_Xts.stHmi.sSpeedLimitObject := GVL_Xts.stConfig.aObject[aObjectActive[2]].sName;
+END_IF
+CASE eMode OF		// the limit that applies to the selected mode
+	E_XtsMode.SpeedFollowers:	GVL_Xts.stHmi.lrSpeedLimit := lrRingLimit;
+	E_XtsMode.FreeJog:			GVL_Xts.stHmi.lrSpeedLimit := lrJogLimit;
+ELSE
+	GVL_Xts.stHmi.lrSpeedLimit := MIN(lrRandomMax, SEL(bTrain, lrSpeedLimit, lrTrainSpeedLimit));
+END_CASE
+GVL_Xts.stHmi.sObject		:= GVL_Xts.stConfig.aObject[aObjectActive[1]].sName;
+GVL_Xts.stHmi.sObjectModel	:= GVL_Xts.stConfig.aObject[aObjectActive[1]].sModel;
+GVL_Xts.stHmi.lrClampForce	:= GVL_Xts.stConfig.aObject[aObjectActive[1]].lrClampForce;
+GVL_Xts.stHmi.lrObjectSize	:= aObjectSize[1];
+GVL_Xts.stHmi.lrClampSpacing	:= aClampSpacing[1];
+GVL_Xts.stHmi.sObject34		:= GVL_Xts.stConfig.aObject[aObjectActive[2]].sName;
+GVL_Xts.stHmi.sObjectModel34	:= GVL_Xts.stConfig.aObject[aObjectActive[2]].sModel;
+GVL_Xts.stHmi.lrClampForce34	:= GVL_Xts.stConfig.aObject[aObjectActive[2]].lrClampForce;
+GVL_Xts.stHmi.lrObjectSize34	:= aObjectSize[2];
+GVL_Xts.stHmi.lrClampSpacing34	:= aClampSpacing[2];
+GVL_Xts.stHmi.sObject23		:= GVL_Xts.stConfig.aObject[aObjectActive[3]].sName;
+IF bTrain THEN
+	GVL_Xts.stHmi.sObjectModel23 := GVL_Xts.stConfig.aObject[aObjectActive[3]].sModel;
+ELSE
+	GVL_Xts.stHmi.sObjectModel23 := 'none';
+END_IF
+GVL_Xts.stHmi.lrClampForce23	:= SEL(bTrain, 0.0, GVL_Xts.stConfig.aObject[aObjectActive[3]].lrClampForce);
+GVL_Xts.stHmi.lrObjectSize23	:= SEL(bTrain, 0.0, aObjectSize[3]);
+GVL_Xts.stHmi.lrClampSpacing23	:= aClampSpacing[3];
+CASE eActiveMode OF
+	E_XtsMode.SpeedFollowers:	GVL_Xts.stHmi.sMode := 'Speed Followers';
+	E_XtsMode.ForceFollowers:	GVL_Xts.stHmi.sMode := 'Force Followers';
+	E_XtsMode.FreeJog:			GVL_Xts.stHmi.sMode := 'Free Jog';
+ELSE
+	GVL_Xts.stHmi.sMode := 'Random';
+END_CASE
+CASE eMode OF
+	E_XtsMode.SpeedFollowers:	GVL_Xts.stHmi.sModeSelected := 'Speed Followers';
+	E_XtsMode.ForceFollowers:	GVL_Xts.stHmi.sModeSelected := 'Force Followers';
+	E_XtsMode.FreeJog:			GVL_Xts.stHmi.sModeSelected := 'Free Jog';
+ELSE
+	GVL_Xts.stHmi.sModeSelected := 'Random';
+END_CASE
+CASE eState OF
+	E_XtsDemoState.Idle:		IF GVL_Xts.stHmi.bError AND NOT bRingActive
+					AND (fbPair12.bLagStop OR fbPair34.bLagStop OR (bTrain AND fbLink23.bLagStop)) THEN
+				GVL_Xts.stHmi.sState := 'Stopped: A Mover Fell Behind, Press Go to Reset';
+			ELSIF GVL_Xts.stHmi.bError THEN
+				GVL_Xts.stHmi.sState := 'Fault: Press Go to Reset';
+			ELSIF bNoRoom THEN
+				GVL_Xts.stHmi.sState := 'No Room for the Movers: Space Them by Hand';
+			ELSIF NOT PRG_XtsMoverId.bMoverIdValid THEN
+				GVL_Xts.stHmi.sState := 'Waiting for XTS Start-Up';
+			ELSIF bClampTooSmall AND (eMode = E_XtsMode.Random OR eMode = E_XtsMode.ForceFollowers) THEN
+				GVL_Xts.stHmi.sState := 'Object Too Small for This Tooling';
+			ELSIF bTrain AND NOT bOwnParameterSets AND NOT bToolingBlocksMode THEN
+				GVL_Xts.stHmi.sState := 'Train Needs a Parameter Set per Mover';
+			ELSIF NOT bModeAllowed THEN
+				GVL_Xts.stHmi.sState := 'Mode Not Allowed with This Tooling';
+			ELSE
+				GVL_Xts.stHmi.sState := 'Stopped: Ready for Go';
+			END_IF
+	E_XtsDemoState.PairsEnabling, E_XtsDemoState.RingEnabling:	GVL_Xts.stHmi.sState := 'Enabling Movers';
+	E_XtsDemoState.PairsOpen12, E_XtsDemoState.PairsOpening12, E_XtsDemoState.PairsOpen34, E_XtsDemoState.PairsOpening34:	GVL_Xts.stHmi.sState := 'Opening the Pairs for Loading';
+	E_XtsDemoState.PairsLoad:		GVL_Xts.stHmi.sState := 'Load the Objects, Then Press Go';
+	E_XtsDemoState.PairsClose, E_XtsDemoState.PairsClosing:	GVL_Xts.stHmi.sState := 'Closing on the Objects';
+	E_XtsDemoState.PairsClamped:		GVL_Xts.stHmi.sState := 'Clamped: Press Go to Run';
+	E_XtsDemoState.PairsPark, E_XtsDemoState.PairsParking:	GVL_Xts.stHmi.sState := 'Moving the Movers to Their Start Points';
+	E_XtsDemoState.PairsCoupling:		IF bTrain THEN
+				GVL_Xts.stHmi.sState := 'Coupling the Train';
+			ELSE
+				GVL_Xts.stHmi.sState := 'Gearing Pairs';
+			END_IF
+	E_XtsDemoState.PairsForceLimitOff, E_XtsDemoState.PairsReleaseForceLimit:	GVL_Xts.stHmi.sState := 'Releasing the Force Limit';
+	E_XtsDemoState.PairsRunning:		GVL_Xts.stHmi.sState := 'Running';
+	E_XtsDemoState.PairsHalting, E_XtsDemoState.PairsForceFollowOff, E_XtsDemoState.RingHalting:	GVL_Xts.stHmi.sState := 'Stopping';
+	E_XtsDemoState.PairsDecoupling, E_XtsDemoState.RingReleasing:	GVL_Xts.stHmi.sState := 'Releasing Gearing';
+	E_XtsDemoState.RingSpacing:	GVL_Xts.stHmi.sState := 'Spacing Movers Equally';
+	E_XtsDemoState.RingGearing:	GVL_Xts.stHmi.sState := 'Gearing to Mover 1';
+	E_XtsDemoState.RingRunning:	GVL_Xts.stHmi.sState := 'Running';
+	E_XtsDemoState.RingJogging:	GVL_Xts.stHmi.sState := 'Free Jog: Turn the Dial';
+ELSE
+	GVL_Xts.stHmi.sState := 'Busy';
+END_CASE
+FOR nStatusMover := 1 TO 4 DO
+	GVL_Motion.aMover[nStatusMover].ReadStatus();
+	GVL_Xts.stHmi.aMoverPosition[nStatusMover] := GVL_Motion.aMover[nStatusMover].NcToPlc.ActPos
+		- GVL_Xts.stHmi.lrTrackLength
+		* DINT_TO_LREAL(TRUNC(GVL_Motion.aMover[nStatusMover].NcToPlc.ActPos / GVL_Xts.stHmi.lrTrackLength));
+	IF GVL_Xts.stHmi.aMoverPosition[nStatusMover] < 0 THEN
+		GVL_Xts.stHmi.aMoverPosition[nStatusMover] := GVL_Xts.stHmi.aMoverPosition[nStatusMover]
+			+ GVL_Xts.stHmi.lrTrackLength;
+	END_IF
+	GVL_Xts.stHmi.aMoverVelocity[nStatusMover]	:= GVL_Motion.aMover[nStatusMover].NcToPlc.ActVelo;
+	GVL_Xts.stHmi.aMoverEnabled[nStatusMover]	:= NOT GVL_Motion.aMover[nStatusMover].Status.Disabled;
+	GVL_Xts.stHmi.aMoverError[nStatusMover]		:= GVL_Motion.aMover[nStatusMover].Status.Error;
+END_FOR
+GVL_Xts.stHmi.aMoverForceFollow[1] := FALSE;
+GVL_Xts.stHmi.aMoverForceFollow[2] := fbPair12.bForceFollowActive;
+GVL_Xts.stHmi.aMoverForceFollow[3] := bTrain AND fbLink23.bForceFollowActive;
+GVL_Xts.stHmi.aMoverForceFollow[4] := fbPair34.bForceFollowActive;
+FOR nStatusMover := 1 TO 4 DO
+	IF GVL_Xts.stHmi.aMoverError[nStatusMover] THEN
+		GVL_Xts.stHmi.aMoverState[nStatusMover] := 'Error';
+	ELSIF NOT GVL_Xts.stHmi.aMoverEnabled[nStatusMover] THEN
+		GVL_Xts.stHmi.aMoverState[nStatusMover] := 'Off';
+	ELSIF GVL_Xts.stHmi.aMoverForceFollow[nStatusMover] THEN
+		GVL_Xts.stHmi.aMoverState[nStatusMover] := 'Force Follow';
+	ELSIF ABS(GVL_Xts.stHmi.aMoverVelocity[nStatusMover]) > 1.0 THEN
+		GVL_Xts.stHmi.aMoverState[nStatusMover] := 'Moving';
+	ELSE
+		GVL_Xts.stHmi.aMoverState[nStatusMover] := 'Ready';
+	END_IF
+END_FOR
+]]></ST>
+    </Implementation>
+    <Method Name="ClampTarget" Id="{b4a1c7e2-9d3f-4e6b-8a50-1c2d3e4f5a63}">
+      <Declaration><![CDATA[// Closing target of a gap: its clamp spacing, or in a curve (curve cams on) the spacing that gives the
+// clamping points the same distance as the clamp spacing does on a straight.
+METHOD PRIVATE ClampTarget : LREAL
+VAR_INPUT
+	nGapIndex		: INT;		// 1 = Movers 1-2, 2 = Movers 3-4, 3 = Movers 2-3
+	lrLeaderPos		: LREAL;	// mm
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF bCurveCams AND bCamTaskRunning THEN
+	ClampTarget := PRG_XtsCurve.aCam[nGapIndex].SpacingFor(lrLeaderPos := lrLeaderPos,
+		lrStraightSpacing := aClampSpacing[nGapIndex], lrToolLever := lrCamLever,
+		lrToolGuideArm := lrCamArm, bGuidesApart := nGapIndex = 3);
+ELSE
+	ClampTarget := aClampSpacing[nGapIndex];
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ClampSpacing" Id="{c7d2e5f8-1a3b-4c6d-9e0f-2b4c6d8e0a16}">
+      <Declaration><![CDATA[// Clamp spacing of the selected tooling for an object: mover centres with the clamping faces touching + the
+// object's size. Cup tooling (lrCupOpening > 0): less what a ball sinks into the two cups (until it sits on the
+// rim, or on the cup's bottom), and less CLAMP_SQUEEZE of its size, so that it is held in both cups.
+METHOD PRIVATE ClampSpacing : LREAL
+VAR_INPUT
+	lrObjectSize	: LREAL;	// mm, diameter of the object
+END_VAR
+VAR
+	lrBall			: LREAL;	// mm, radius of the ball
+	lrRim			: LREAL;	// mm, inner radius of the cup's rim
+	lrSeat			: LREAL;	// mm, how far the ball sinks into one cup
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ClampSpacing := GVL_Xts.stConfig.aTooling[nToolingActive].lrClampOffset + lrObjectSize;
+lrRim := GVL_Xts.stConfig.aTooling[nToolingActive].lrCupOpening / 2.0;
+IF lrRim > 0.0 THEN
+	lrBall := lrObjectSize / 2.0;
+	IF lrBall > lrRim THEN
+		lrSeat := lrBall - SQRT(lrBall * lrBall - lrRim * lrRim);		// the ball sits on the rim
+	ELSE
+		lrSeat := lrBall;												// smaller than the opening
+	END_IF
+	IF GVL_Xts.stConfig.aTooling[nToolingActive].lrCupDepth > 0.0 THEN
+		lrSeat := MIN(lrSeat, GVL_Xts.stConfig.aTooling[nToolingActive].lrCupDepth);		// ... or on the cup's bottom
+	END_IF
+	ClampSpacing := ClampSpacing - 2.0 * lrSeat - CLAMP_SQUEEZE * lrObjectSize;
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="CouplePairs" Id="{b4a1c7e2-9d3f-4e6b-8a50-1c2d3e4f5a62}">
+      <Declaration><![CDATA[// Couples the followers: a clamped gap on its curve cam (when the cams run), otherwise 1:1 gearing. A train also
+// couples Mover 3 to Mover 2 (their guide arms point away from that gap).
+METHOD PRIVATE CouplePairs
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[fbPair12.Couple(bCurveCam := bCurveCams AND bCamTaskRunning AND aClampSpacing[1] > 0.0,
+	lrToolLever := lrCamLever, lrToolMinSpacing := CAM_MIN_SPACING, lrToolGuideArm := lrCamArm, bGuidesApart := FALSE);
+fbPair34.Couple(bCurveCam := bCurveCams AND bCamTaskRunning AND aClampSpacing[2] > 0.0,
+	lrToolLever := lrCamLever, lrToolMinSpacing := CAM_MIN_SPACING, lrToolGuideArm := lrCamArm, bGuidesApart := FALSE);
+IF bTrain THEN
+	fbLink23.Couple(bCurveCam := bCurveCams AND bCamTaskRunning AND aClampSpacing[3] > 0.0,
+		lrToolLever := lrCamLever, lrToolMinSpacing := CAM_MIN_SPACING, lrToolGuideArm := lrCamArm, bGuidesApart := TRUE);
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="NextRandom" Id="{59153c82-7cb0-4c31-9f2f-b22b159888f1}">
+      <Declaration><![CDATA[// Pseudo-random number between lrLow and lrHigh (linear congruential generator).
+METHOD PRIVATE NextRandom : LREAL
+VAR_INPUT
+	lrLow		: LREAL;
+	lrHigh		: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[nRandomSeed := (nRandomSeed * 1664525) + 1013904223;
+NextRandom := lrLow + (UDINT_TO_LREAL(nRandomSeed MOD 10001) / 10000.0) * (lrHigh - lrLow);
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="PlanPark" Id="{c7d2e5f8-1a3b-4c6d-9e0f-2b4c6d8e0a14}">
+      <Declaration><![CDATA[// Plans the start points for a Load. Two pairs: each opened pair centred on its straight (PARK_CENTRE_12 / _34).
+// Train: the four movers with their three open gaps centred on PARK_CENTRE_12. Going forward the movers stand in
+// the order 2, 1, 4, 3 (PARK_CHAIN). The axis positions do not wrap, so positions and start points are unwrapped
+// into one chain in track order (aParkLift, aParkTarget); of the ways round, the one with the shortest longest move
+// is taken. FALSE when the movers are not in that order on the track.
+METHOD PRIVATE PlanPark : BOOL
+VAR
+	aOpen			: ARRAY[1..3] OF LREAL;		// mm, start spacing of gap 1 (Movers 1-2), 2 (3-4), 3 (2-3)
+	aPlace			: ARRAY[1..4] OF LREAL;		// mm on the track, start points in PARK_CHAIN order
+	aPos			: ARRAY[1..4] OF LREAL;		// mm, positions in PARK_CHAIN order (unwrapped)
+	lrFront			: LREAL;					// mm, start point of Mover 1 of a train
+	n				: INT;
+	nTurn			: INT;
+	lrBase			: LREAL;
+	lrWorst			: LREAL;
+	lrBest			: LREAL;
+	lrBestTurn		: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[lrParkGap := MAX(GVL_Xts.stConfig.aTooling[nToolingActive].lrMinSpacing, MIN_CLAMP_SPACING) + PARK_CLEARANCE;
+FOR n := 1 TO 3 DO
+	IF aClampSpacing[n] > 0.0 THEN
+		aOpen[n] := aClampSpacing[n] + LOAD_OPENING;
+	ELSE
+		aOpen[n] := MAX(PARK_SPACING_EMPTY, lrParkGap);
+	END_IF
+END_FOR
+IF bTrain THEN
+	lrFront		:= PARK_CENTRE_12 + (aOpen[1] + aOpen[3] + aOpen[2]) / 2.0;
+	aPlace[2]	:= fbPair12.ModuloPosition(lrFront);										// Mover 1
+	aPlace[1]	:= fbPair12.ModuloPosition(lrFront - aOpen[1]);							// Mover 2
+	aPlace[4]	:= fbPair12.ModuloPosition(lrFront - aOpen[1] - aOpen[3]);				// Mover 3
+	aPlace[3]	:= fbPair12.ModuloPosition(lrFront - aOpen[1] - aOpen[3] - aOpen[2]);		// Mover 4
+ELSE
+	aPlace[1] := fbPair12.ModuloPosition(PARK_CENTRE_12 - aOpen[1] / 2.0);		// Mover 2
+	aPlace[2] := fbPair12.ModuloPosition(PARK_CENTRE_12 + aOpen[1] / 2.0);		// Mover 1
+	aPlace[3] := fbPair12.ModuloPosition(PARK_CENTRE_34 - aOpen[2] / 2.0);		// Mover 4
+	aPlace[4] := fbPair12.ModuloPosition(PARK_CENTRE_34 + aOpen[2] / 2.0);		// Mover 3
+END_IF
+
+// positions and start points as one chain going forward (each next one 0 .. TRACK_LENGTH further on)
+aPos[1]			:= GVL_Motion.aMover[PARK_CHAIN[1]].NcToPlc.ActPos;
+aParkLift[1]	:= 0.0;
+aParkTarget[1]	:= aPlace[1];
+FOR n := 2 TO 4 DO
+	aPos[n] := aPos[n - 1] + fbPair12.ModuloPosition(GVL_Motion.aMover[PARK_CHAIN[n]].NcToPlc.ActPos
+		- GVL_Motion.aMover[PARK_CHAIN[n - 1]].NcToPlc.ActPos);
+	aParkLift[n]	:= aPos[n] - GVL_Motion.aMover[PARK_CHAIN[n]].NcToPlc.ActPos;
+	aParkTarget[n]	:= aParkTarget[n - 1] + fbPair12.ModuloPosition(aPlace[n] - aPlace[n - 1]);
+END_FOR
+IF aPos[4] - aPos[1] >= TRACK_LENGTH - 1.0 THEN
+	RETURN;		// not in the order 2, 1, 4, 3 going forward
+END_IF
+
+// which way round: the start points shifted by whole laps so that the longest move is the shortest
+lrBase := TRACK_LENGTH * DINT_TO_LREAL(LREAL_TO_DINT((aPos[1] - aParkTarget[1]) / TRACK_LENGTH));
+lrBest := 1.0E9;
+FOR nTurn := -1 TO 1 DO
+	lrWorst := 0.0;
+	FOR n := 1 TO 4 DO
+		lrWorst := MAX(lrWorst, ABS(aParkTarget[n] + lrBase + INT_TO_LREAL(nTurn) * TRACK_LENGTH - aPos[n]));
+	END_FOR
+	IF lrWorst < lrBest THEN
+		lrBest		:= lrWorst;
+		lrBestTurn	:= lrBase + INT_TO_LREAL(nTurn) * TRACK_LENGTH;
+	END_IF
+END_FOR
+FOR n := 1 TO 4 DO
+	aParkTarget[n] := aParkTarget[n] + lrBestTurn;
+END_FOR
+PlanPark := TRUE;
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="ReleaseLimits" Id="{c7d2e5f8-1a3b-4c6d-9e0f-2b4c6d8e0a15}">
+      <Declaration><![CDATA[// Switches every force limit that is on off again. TRUE when none is on and none is being written (call it every
+// cycle until then).
+METHOD PRIVATE ReleaseLimits : BOOL
+VAR
+	n	: INT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[ReleaseLimits := TRUE;
+FOR n := 1 TO 4 DO
+	IF aForceLimit[n].bBusy THEN
+		ReleaseLimits := FALSE;
+	ELSIF aForceLimit[n].bActive THEN
+		aForceLimit[n].Apply(bEnable := FALSE, lrForce := 0.0);
+		ReleaseLimits := FALSE;
+	END_IF
+END_FOR
+]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StepPair" Id="{7346c224-7994-4474-b200-89a372bac5eb}">
+      <Declaration><![CDATA[// One pair: after its dwell, a random forward move into the free space ahead, at a random speed.
+METHOD PRIVATE StepPair
+VAR_IN_OUT
+	fbPair				: FB_XtsMoverPair;
+	tonDwell			: TON;
+	tDwell				: TIME;
+END_VAR
+VAR_INPUT
+	lrRearOfOtherPair	: LREAL;	// mm, position of the other pair's rear mover
+	lrPairSpeedLimit	: LREAL;	// mm/s, lower of tooling and the pair's object
+END_VAR
+VAR
+	lrFreeSpace			: LREAL;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[tonDwell(IN := NOT fbPair.bMoving AND NOT fbPair.bForceFollowBusy, PT := tDwell);
+IF tonDwell.Q THEN
+	lrFreeSpace := fbPair.DistanceAheadTo(lrRearOfOtherPair) - MIN_GAP;
+	IF lrFreeSpace > MIN_MOVE THEN
+		IF fbPair.MoveBy(lrDistance := NextRandom(MIN_MOVE, lrFreeSpace),
+			lrVelocity := NextRandom(MIN(MIN_VELOCITY, lrPairSpeedLimit), MIN(lrRandomMax, lrPairSpeedLimit)),
+			lrAcceleration := MIN(ACCELERATION, lrAccelLimit)) THEN
+			tDwell := LREAL_TO_TIME(NextRandom(MIN_DWELL_MS, MAX_DWELL_MS));
+			tonDwell(IN := FALSE);
+		END_IF
+	END_IF
+END_IF
+]]></ST>
+      </Implementation>
+    </Method>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,2549 @@
+<div id="XtsConfig" data-tchmi-type="TcHmi.Controls.System.TcHmiView" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="100" data-tchmi-width-unit="%" data-tchmi-height="100" data-tchmi-height-unit="%" data-tchmi-creator-viewport-width="1920" data-tchmi-creator-viewport-height="930">
+<script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#F4F6F8"
+}
+</script>
+<script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-view"
+]
+</script>
+  <div id="XtsConfig_Page" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="100" data-tchmi-width-unit="%" data-tchmi-height="100" data-tchmi-height-unit="%" data-tchmi-min-height="930" data-tchmi-min-height-unit="px" data-tchmi-min-width="1900" data-tchmi-min-width-unit="px">
+  <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-page",
+  "xts-page-wide"
+]
+  </script>
+    <div id="XtsConfig_Header" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="0" data-tchmi-left-unit="px" data-tchmi-top="0" data-tchmi-top-unit="px" data-tchmi-width="100" data-tchmi-width-unit="%" data-tchmi-height="72" data-tchmi-height-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-header"
+]
+    </script>
+      <div id="Xts_Text_115" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="28" data-tchmi-left-unit="px" data-tchmi-top="6" data-tchmi-top-unit="px" data-tchmi-width="500" data-tchmi-width-unit="px" data-tchmi-height="36" data-tchmi-height-unit="px" data-tchmi-text="XTS Configuration" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="24" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Runtime" data-tchmi-type="TcHmi.Controls.System.TcHmiHtmlHost" data-tchmi-left="540" data-tchmi-left-unit="px" data-tchmi-top="10" data-tchmi-top-unit="px" data-tchmi-width="250" data-tchmi-width-unit="px" data-tchmi-height="52" data-tchmi-height-unit="px">
+        <div class="xts-rt" data-xts-runtime="1" data-state="init" title="TwinCAT system state"><span class="xts-rt-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm9 4.6v-2.2l-2.4-.5a6.9 6.9 0 0 0-.7-1.7l1.4-2-1.6-1.6-2 1.4a6.9 6.9 0 0 0-1.7-.7L13.1 3h-2.2l-.5 2.4a6.9 6.9 0 0 0-1.7.7l-2-1.4-1.6 1.6 1.4 2a6.9 6.9 0 0 0-.7 1.7L3 10.9v2.2l2.4.5c.2.6.4 1.2.7 1.7l-1.4 2 1.6 1.6 2-1.4c.5.3 1.1.5 1.7.7l.5 2.4h2.2l.5-2.4c.6-.2 1.2-.4 1.7-.7l2 1.4 1.6-1.6-1.4-2c.3-.5.5-1.1.7-1.7l2.4-.5Z"/></svg></span><span class="xts-rt-text"><b>TWINCAT</b><span class="xts-rt-state">...</span></span></div>
+      </div>
+      <div id="Xts_Text_116" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="28" data-tchmi-left-unit="px" data-tchmi-top="44" data-tchmi-top-unit="px" data-tchmi-width="760" data-tchmi-width-unit="px" data-tchmi-height="22" data-tchmi-height-unit="px" data-tchmi-text="LANDONDESCAMPS.COM  |  BECKHOFF XTS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-brand-ld"
+]
+      </script>
+      </div>
+      <div id="XtsConfig_Logo" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiImage" data-tchmi-left="28" data-tchmi-left-unit="px" data-tchmi-top="44" data-tchmi-top-unit="px" data-tchmi-width="73" data-tchmi-width-unit="px" data-tchmi-height="22" data-tchmi-height-unit="px" data-tchmi-src="Images/Beckhoff_Logo.svg">
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-brand-bk",
+  "xts-logo"
+]
+      </script>
+      </div>
+      <div id="Xts_Text_117" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="112" data-tchmi-left-unit="px" data-tchmi-top="44" data-tchmi-top-unit="px" data-tchmi-width="400" data-tchmi-width-unit="px" data-tchmi-height="22" data-tchmi-height-unit="px" data-tchmi-text="XTS DEMO" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-class-names" type="application/json">
+[
+  "xts-brand-bk"
+]
+      </script>
+      </div>
+      <div id="XtsConfig_ModeBubble" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="806" data-tchmi-left-unit="px" data-tchmi-top="10" data-tchmi-top-unit="px" data-tchmi-width="290" data-tchmi-width-unit="px" data-tchmi-height="52" data-tchmi-height-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.10)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 12,
+  "topLeftUnit": "px",
+  "topRight": 12,
+  "topRightUnit": "px",
+  "bottomLeft": 12,
+  "bottomLeftUnit": "px",
+  "bottomRight": 12,
+  "bottomRightUnit": "px"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_StateBubble" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="1108" data-tchmi-left-unit="px" data-tchmi-top="10" data-tchmi-top-unit="px" data-tchmi-width="432" data-tchmi-width-unit="px" data-tchmi-height="52" data-tchmi-height-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.10)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 12,
+  "topLeftUnit": "px",
+  "topRight": 12,
+  "topRightUnit": "px",
+  "bottomLeft": 12,
+  "bottomLeftUnit": "px",
+  "bottomRight": 12,
+  "bottomRightUnit": "px"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_118" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="820" data-tchmi-left-unit="px" data-tchmi-top="13" data-tchmi-top-unit="px" data-tchmi-width="266" data-tchmi-width-unit="px" data-tchmi-height="16" data-tchmi-height-unit="px" data-tchmi-text="MODE" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="11" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_119" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="820" data-tchmi-left-unit="px" data-tchmi-top="28" data-tchmi-top-unit="px" data-tchmi-width="266" data-tchmi-width-unit="px" data-tchmi-height="32" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stHmi::sMode%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="19" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_120" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1122" data-tchmi-left-unit="px" data-tchmi-top="13" data-tchmi-top-unit="px" data-tchmi-width="410" data-tchmi-width-unit="px" data-tchmi-height="16" data-tchmi-height-unit="px" data-tchmi-text="STATE" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="11" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "rgba(255, 255, 255, 0.72)"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_121" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1122" data-tchmi-left-unit="px" data-tchmi-top="28" data-tchmi-top-unit="px" data-tchmi-width="410" data-tchmi-width-unit="px" data-tchmi-height="32" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stHmi::sState%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="19" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Main" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton" data-tchmi-top="12" data-tchmi-top-unit="px" data-tchmi-width="160" data-tchmi-width-unit="px" data-tchmi-height="48" data-tchmi-height-unit="px" data-tchmi-text="Main" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="16" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True" data-tchmi-right="200" data-tchmi-right-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255,255,255,0)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 16,
+  "topLeftUnit": "px",
+  "topRight": 16,
+  "topRightUnit": "px",
+  "bottomLeft": 16,
+  "bottomLeftUnit": "px",
+  "bottomRight": 16,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+[
+  {
+    "event": "XtsConfig_Main.onPressed",
+    "actions": [
+      {
+        "objectType": "JavaScript",
+        "active": true,
+        "sourceLines": [
+          "TcHmi.View.load('Xts.view');"
+        ],
+        "waitMode": "Synchronous",
+        "asyncWait": true
+      }
+    ]
+  }
+]
+      </script>
+      </div>
+      <div id="XtsConfig_Tutorial" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiButton" data-tchmi-top="12" data-tchmi-top-unit="px" data-tchmi-width="160" data-tchmi-width-unit="px" data-tchmi-height="48" data-tchmi-height-unit="px" data-tchmi-text="Tutorial" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="16" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Center" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True" data-tchmi-right="24" data-tchmi-right-unit="px">
+      <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "rgba(255,255,255,0)"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 16,
+  "topLeftUnit": "px",
+  "topRight": 16,
+  "topRightUnit": "px",
+  "bottomLeft": 16,
+  "bottomLeftUnit": "px",
+  "bottomRight": 16,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-trigger" type="application/json">
+[
+  {
+    "event": "XtsConfig_Tutorial.onPressed",
+    "actions": [
+      {
+        "objectType": "JavaScript",
+        "active": true,
+        "sourceLines": [
+          "TcHmi.View.load('XtsTutorial.view');"
+        ],
+        "waitMode": "Synchronous",
+        "asyncWait": true
+      }
+    ]
+  }
+]
+      </script>
+      </div>
+    </div>
+    <div id="Xts_Card_16" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="88" data-tchmi-top-unit="px" data-tchmi-height="230" data-tchmi-height-unit="px" data-tchmi-right="24" data-tchmi-right-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 20,
+  "topLeftUnit": "px",
+  "topRight": 20,
+  "topRightUnit": "px",
+  "bottomLeft": 20,
+  "bottomLeftUnit": "px",
+  "bottomRight": 20,
+  "bottomRightUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+    </script>
+      <div id="Xts_Text_88" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="14" data-tchmi-top-unit="px" data-tchmi-width="400" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="TOOLING" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_89" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="NAME" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_90" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="180" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="MAX SPEED MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_91" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="544" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="MAX ACCEL. MM/S2" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_92" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="764" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="150" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="RANDOM" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_93" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="934" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="150" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="SPEED FOLLOWERS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_94" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1104" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="150" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="FORCE FOLLOWERS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_95" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1274" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="130" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="CLAMPS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_96" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1424" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="190" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="CLAMP OFFSET MM" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_97" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1634" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="MIN. SPACING MM" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_20" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_37" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="180" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_38" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="544" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::lrMaxAcceleration|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="100" data-tchmi-max-value="20000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_AllowRandom_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="772" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::bAllowRandom%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_AllowSpeed_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="942" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::bAllowSpeed%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_AllowForce_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="1112" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::bAllowForce%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_Clamps_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="1282" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::bClamps%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_ClampOffset_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="1424" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="190" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::lrClampOffset|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_MinSpacing_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="1634" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[0]::lrMinSpacing|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="55" data-tchmi-max-value="400">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_21" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_39" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="180" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_40" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="544" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::lrMaxAcceleration|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="100" data-tchmi-max-value="20000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_AllowRandom_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="772" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::bAllowRandom%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_AllowSpeed_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="942" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::bAllowSpeed%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_AllowForce_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="1112" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::bAllowForce%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_Clamps_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="1282" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::bClamps%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_ClampOffset_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="1424" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="190" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::lrClampOffset|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_MinSpacing_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="1634" data-tchmi-left-unit="px" data-tchmi-top="118" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[1]::lrMinSpacing|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="55" data-tchmi-max-value="400">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_22" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_41" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="180" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_42" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="544" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::lrMaxAcceleration|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="100" data-tchmi-max-value="20000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_AllowRandom_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="772" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::bAllowRandom%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_AllowSpeed_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="942" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::bAllowSpeed%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_AllowForce_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="1112" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::bAllowForce%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_Clamps_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCheckbox" data-tchmi-left="1282" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="40" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-state-symbol="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::bClamps%/s%" data-tchmi-text="">
+      </div>
+      <div id="XtsConfig_ClampOffset_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="1424" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="190" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::lrClampOffset|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_MinSpacing_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="1634" data-tchmi-left-unit="px" data-tchmi-top="170" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aTooling[2]::lrMinSpacing|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="55" data-tchmi-max-value="400">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+    </div>
+    <div id="Xts_Card_17" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="330" data-tchmi-top-unit="px" data-tchmi-width="1388" data-tchmi-width-unit="px" data-tchmi-height="442" data-tchmi-height-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 20,
+  "topLeftUnit": "px",
+  "topRight": 20,
+  "topRightUnit": "px",
+  "bottomLeft": 20,
+  "bottomLeftUnit": "px",
+  "bottomRight": 20,
+  "bottomRightUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+    </script>
+      <div id="Xts_Text_98" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="14" data-tchmi-top-unit="px" data-tchmi-width="400" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="OBJECTS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_99" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="NAME" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_100" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="CLAMPING FORCE N" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_101" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="MAX SPEED MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_102" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="SIZE MM (0 = NOT CLAMPED)" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_103" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="42" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="3D MODEL" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_23" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[0]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_43" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[0]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_44" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[0]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[0]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_24" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="66" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[0]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_25" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="112" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[1]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_45" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="112" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[1]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_46" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="112" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[1]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="112" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[1]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_26" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="112" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[1]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_27" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="158" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[2]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_47" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="158" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[2]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_48" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="158" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[2]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="158" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[2]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_28" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="158" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[2]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_29" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="204" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[3]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_49" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="204" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[3]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_50" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="204" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[3]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_3" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="204" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[3]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_30" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="204" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[3]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_31" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="250" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[4]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_51" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="250" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[4]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_52" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="250" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[4]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_4" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="250" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[4]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_32" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="250" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[4]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_33" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="296" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[5]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_53" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="296" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[5]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_54" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="296" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[5]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_5" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="296" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[5]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_34" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="296" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[5]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_35" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="342" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[6]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_55" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="342" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[6]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_56" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="342" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[6]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_6" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="342" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[6]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_36" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="342" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[6]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_37" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="388" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[7]::sName|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_57" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="344" data-tchmi-left-unit="px" data-tchmi-top="388" data-tchmi-top-unit="px" data-tchmi-width="220" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[7]::lrClampForce|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="50">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Input_58" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="584" data-tchmi-left-unit="px" data-tchmi-top="388" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[7]::lrMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Size_7" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="804" data-tchmi-left-unit="px" data-tchmi-top="388" data-tchmi-top-unit="px" data-tchmi-width="240" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[7]::lrSize|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="1" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="0" data-tchmi-max-value="300">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Textbox_38" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextbox" data-tchmi-left="1064" data-tchmi-left-unit="px" data-tchmi-top="388" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="%s%ADS.PLC1.GVL_Xts.stConfig::aObject[7]::sModel|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+    </div>
+    <div id="Xts_Card_18" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="1428" data-tchmi-left-unit="px" data-tchmi-top="330" data-tchmi-top-unit="px" data-tchmi-width="460" data-tchmi-width-unit="px" data-tchmi-height="442" data-tchmi-height-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 20,
+  "topLeftUnit": "px",
+  "topRight": 20,
+  "topRightUnit": "px",
+  "bottomLeft": 20,
+  "bottomLeftUnit": "px",
+  "bottomRight": 20,
+  "bottomRightUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+    </script>
+      <div id="Xts_Text_104" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="14" data-tchmi-top-unit="px" data-tchmi-width="400" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="SPEEDS" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_105" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="36" data-tchmi-top-unit="px" data-tchmi-width="436" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="Upper limits; the tooling and object max speeds still apply." data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="14" data-tchmi-text-font-weight="Normal" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_106" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="86" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="RANDOM: MAX SPEED MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Speed_0" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="106" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::lrRandomMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="200" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_107" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="154" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="SPEED FOLLOWERS: MAX SPEED MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Speed_1" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="174" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::lrRingMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_108" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="222" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="FREE JOG: SPEED MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Speed_2" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="242" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::lrJogMaxVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="50" data-tchmi-max-value="4000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_109" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="290" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="LOAD: SPEED TO THE START POINTS MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Speed_3" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="310" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::lrParkVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="20" data-tchmi-max-value="2000">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_110" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="358" data-tchmi-top-unit="px" data-tchmi-width="300" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="CLAMP: CLOSING SPEED MM/S" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="XtsConfig_Speed_4" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiNumericInput" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="378" data-tchmi-top-unit="px" data-tchmi-width="200" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-value="%s%ADS.PLC1.GVL_Xts.stConfig::lrCloseVelocity|BindingMode=TwoWay%/s%" data-tchmi-decimal-digits="0" data-tchmi-value-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-value-font-size="17" data-tchmi-auto-focus-out="True" data-tchmi-reset-to-last-valid-value="True" data-tchmi-min-value="5" data-tchmi-max-value="200">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      </div>
+    </div>
+    <div id="Xts_Card_19" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="784" data-tchmi-top-unit="px" data-tchmi-width="420" data-tchmi-width-unit="px" data-tchmi-bottom="16" data-tchmi-bottom-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 20,
+  "topLeftUnit": "px",
+  "topRight": 20,
+  "topRightUnit": "px",
+  "bottomLeft": 20,
+  "bottomLeftUnit": "px",
+  "bottomRight": 20,
+  "bottomRightUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+    </script>
+      <div id="Xts_Text_111" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="14" data-tchmi-top-unit="px" data-tchmi-width="360" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="BRANDING" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Combobox_15" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiCombobox" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="38" data-tchmi-top-unit="px" data-tchmi-width="372" data-tchmi-width-unit="px" data-tchmi-height="44" data-tchmi-height-unit="px" data-tchmi-selected-index="%s%ADS.PLC1.GVL_Xts.stConfig::nBranding|BindingMode=TwoWay%/s%" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="17" data-tchmi-drop-down-font-size="17" data-tchmi-auto-focus-out="True">
+      <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 10,
+  "topLeftUnit": "px",
+  "topRight": 10,
+  "topRightUnit": "px",
+  "bottomLeft": 10,
+  "bottomLeftUnit": "px",
+  "bottomRight": 10,
+  "bottomRightUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+      </script>
+      <script data-tchmi-target-attribute="data-tchmi-src-data" type="application/json">
+[
+  {
+    "id": 0,
+    "text": "LandonDescamps.com"
+  },
+  {
+    "id": 1,
+    "text": "Beckhoff"
+  }
+]
+      </script>
+      </div>
+      <div id="Xts_Text_112" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="88" data-tchmi-top-unit="px" data-tchmi-width="372" data-tchmi-width-unit="px" data-tchmi-height="40" data-tchmi-height-unit="px" data-tchmi-text="Header colour, logo and brand line on every page." data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="14" data-tchmi-text-font-weight="Normal" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+    </div>
+    <div id="Xts_Card_20" data-tchmi-type="TcHmi.Controls.System.TcHmiContainer" data-tchmi-left="460" data-tchmi-left-unit="px" data-tchmi-top="784" data-tchmi-top-unit="px" data-tchmi-right="24" data-tchmi-right-unit="px" data-tchmi-bottom="16" data-tchmi-bottom-unit="px">
+    <script data-tchmi-target-attribute="data-tchmi-background-color" type="application/json">
+{
+  "color": "#FFFFFF"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-radius" type="application/json">
+{
+  "topLeft": 20,
+  "topLeftUnit": "px",
+  "topRight": 20,
+  "topRightUnit": "px",
+  "bottomLeft": 20,
+  "bottomLeftUnit": "px",
+  "bottomRight": 20,
+  "bottomRightUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-width" type="application/json">
+{
+  "left": 1,
+  "leftUnit": "px",
+  "right": 1,
+  "rightUnit": "px",
+  "top": 1,
+  "topUnit": "px",
+  "bottom": 1,
+  "bottomUnit": "px"
+}
+    </script>
+    <script data-tchmi-target-attribute="data-tchmi-border-color" type="application/json">
+{
+  "color": "#D8DEE6"
+}
+    </script>
+      <div id="Xts_Text_113" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="14" data-tchmi-top-unit="px" data-tchmi-width="400" data-tchmi-width-unit="px" data-tchmi-height="18" data-tchmi-height-unit="px" data-tchmi-text="HOW THE VALUES ARE USED" data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="12" data-tchmi-text-font-weight="Bold" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#6B7280"
+}
+      </script>
+      </div>
+      <div id="Xts_Text_114" data-tchmi-type="TcHmi.Controls.Beckhoff.TcHmiTextblock" data-tchmi-left="24" data-tchmi-left-unit="px" data-tchmi-top="36" data-tchmi-top-unit="px" data-tchmi-width="1350" data-tchmi-width-unit="px" data-tchmi-height="90" data-tchmi-height-unit="px" data-tchmi-text="Tooling and one object per gap are chosen on the main page while stopped; an object between Movers 2 and 3 makes the four movers one train. Speed limit = the lower of the tooling and the object&#x27;s max speed; the tooling max acceleration applies to every move. With a tooling that clamps, Random and Force followers open each gap with a sized object (clamp spacing + 25 mm) for loading; Clamp closes them one after the other to the clamp spacing (clamp offset + object size; Ball Holder: less what the ball sinks into the two cups and 8 % of its size as a light squeeze), each under its own force limit, which is on only while that gap closes; Go starts the mode. 3D model keys: none, dummyegg, egg, tennisball, softball." data-tchmi-text-font-family="Inter, Segoe UI, Roboto, Arial, sans-serif" data-tchmi-text-font-size="14" data-tchmi-text-font-weight="Normal" data-tchmi-text-horizontal-alignment="Left" data-tchmi-text-vertical-alignment="Center" data-tchmi-word-wrap="True">
+      <script data-tchmi-target-attribute="data-tchmi-text-color" type="application/json">
+{
+  "color": "#333333"
+}
+      </script>
+      </div>
+    </div>
+  </div>
+</div>

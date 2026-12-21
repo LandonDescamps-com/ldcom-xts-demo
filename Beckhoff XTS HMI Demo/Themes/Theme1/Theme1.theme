@@ -1,0 +1,17 @@
+{
+  "controlTypeValues": {
+    "TcHmi.Controls.Beckhoff.TcHmiButton": {
+      "attributes": {
+        "BorderColor": {
+          "color": "rgba(29, 29, 217, 1)"
+        },
+        "BackgroundColor": {
+          "color": "rgba(231, 33, 33, 1)"
+        }
+      },
+      "themedResources": {}
+    }
+  },
+  "controlClassValues": {},
+  "$schema": "./../../../packages/Beckhoff.TwinCAT.HMI.Framework.14.8.48/runtimes/native1.12-tchmi/Schema/ThemeDescription.Schema.json"
+}
